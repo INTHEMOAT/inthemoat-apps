@@ -89,6 +89,10 @@
   </div>
 
   <div class="result" id="result"></div>
+  <div class="result" id="rankingBox" style="display:block">
+    <div style="font-weight:800;font-size:22px">ランキング TOP10</div>
+    <div id="rankingList" class="missed-list">読み込み中…</div>
+  </div>
   <input id="hiddenInput" autocomplete="off" autocapitalize="none">
 </div>
 
@@ -241,10 +245,38 @@ function finish(){
   var html='<div class="big">'+rank+'</div><div style="font-weight:800;font-size:20px;margin-top:6px">スコア '+score+' ／ '+eaten+'皿 ／ 最大コンボ '+maxCombo+'</div>';
   if(missed.length) html+='<div class="missed-list">流れてしまった単語<br>'+missed.join("　")+'</div>';
   else html+='<div class="missed-list">全部食べられた！すごい！</div>';
+  html+='<div style="margin-top:16px"><input id="nameInput" placeholder="名前（出席番号・ニックネーム）" maxlength="20" style="font-family:inherit;font-weight:700;font-size:17px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);text-align:center"> <button id="submitBtn" class="start" style="font-size:17px;padding:13px 26px" onclick="submitScore()">ランキングに登録</button></div>';
   $("result").innerHTML=html; $("result").style.display="block";
+  var saved=localStorage.getItem("sushiName"); if(saved) $("nameInput").value=saved;
   $("promptJa").textContent="おつかれさま！";
   $("letters").innerHTML="";
 }
+
+// ---- ランキング (Supabase) ----
+var SB_URL="https://synjoalefshehjlyxylx.supabase.co";
+var SB_KEY="sb_publishable_1FYbeJHemduakQipLp1f8w_iJ0nBpce";
+function sbHeaders(){return {"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"}}
+function loadRanking(){
+  fetch(SB_URL+"/rest/v1/scores?select=name,score,plates,mode&order=score.desc&limit=10",{headers:sbHeaders()})
+  .then(function(r){return r.json()})
+  .then(function(rows){
+    if(!rows.length){$("rankingList").textContent="まだ記録がありません。最初の1人になろう！";return}
+    $("rankingList").innerHTML=rows.map(function(r,i){
+      var medal=["🥇","🥈","🥉"][i]||(i+1)+"位";
+      return medal+" "+escapeHtml(r.name)+"　<b>"+r.score+"</b>点（"+r.plates+"皿）";
+    }).join("<br>");
+  }).catch(function(){$("rankingList").textContent="ランキングを読み込めませんでした";});
+}
+function escapeHtml(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function submitScore(){
+  var name=($("nameInput").value||"").trim().slice(0,20);
+  if(!name){alert("名前（出席番号やニックネーム）を入れてね");return}
+  localStorage.setItem("sushiName",name);
+  fetch(SB_URL+"/rest/v1/scores",{method:"POST",headers:sbHeaders(),body:JSON.stringify({name:name,score:score,plates:eaten,combo:maxCombo,mode:mode})})
+  .then(function(r){ if(!r.ok) throw 0; $("submitBtn").textContent="登録しました！"; $("submitBtn").disabled=true; loadRanking(); })
+  .catch(function(){alert("登録に失敗しました。もう一度押してね");});
+}
+loadRanking();
 $("startBtn").addEventListener("click",start);
 document.addEventListener("keydown",function(e){
   if(!playing || !current) return;
