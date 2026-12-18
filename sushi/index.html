@@ -81,7 +81,7 @@
     <div class="hint" id="hint">キーボードで英単語を入力。間違えても大丈夫、そのまま続けて。</div>
   </div>
 
-  <div class="controls">
+  <div class="controls"><select id="setSelect" aria-label="単語セット" style="font-family:inherit;font-weight:800;font-size:17px;padding:14px 18px;border-radius:16px;border:1.5px solid var(--border);background:var(--panel);color:var(--text)"><option>基本セット</option></select>
     <button class="mode on" data-mode="easy">やさしい</button>
     <button class="mode" data-mode="normal">ふつう</button>
     <button class="mode" data-mode="hard">むずかしい</button>
@@ -109,22 +109,34 @@ var WORDS = [
 ["経験","experience"],["知識","knowledge"],["練習","practice"],["挑戦","challenge"],["成功","success"],["失敗","failure"],["努力","effort"],["勇気","courage"],["自由","freedom"],["平和","peace"]
 ];
 
-// words.xlsx があれば読み込んで単語リストを差し替える（A列=日本語, B列=英単語）
+// words.xlsx: シート1枚 = 単語セット1つ（シート名がセット名、A列=日本語, B列=英単語）
+var SETS = {"基本セット": null};
 (function(){
   if(typeof XLSX==="undefined") return;
   fetch("words.xlsx").then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
   .then(function(buf){
     var wb=XLSX.read(buf,{type:"array"});
-    var rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});
-    var list=[];
-    rows.forEach(function(row){
-      if(!row||row.length<2) return;
-      var ja=String(row[0]).trim(), en=String(row[1]).trim().toLowerCase();
-      if(!ja||!/^[a-z][a-z' -]*$/.test(en)) return;
-      if(en==="english"||ja==="日本語") return;
-      list.push([ja,en]);
+    var sel=document.getElementById("setSelect");
+    var first=true;
+    wb.SheetNames.forEach(function(name){
+      var rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1});
+      var list=[];
+      rows.forEach(function(row){
+        if(!row||row.length<2) return;
+        var ja=String(row[0]).trim(), en=String(row[1]).trim().toLowerCase();
+        if(!ja||!/^[a-z][a-z' -]*$/.test(en)) return;
+        if(en==="english"||ja==="日本語") return;
+        list.push([ja,en]);
+      });
+      if(list.length>=3){
+        SETS[name]=list;
+        if(first){ sel.innerHTML=""; first=false; }
+        var opt=document.createElement("option"); opt.value=name; opt.textContent=name+"（"+list.length+"語）";
+        sel.appendChild(opt);
+      }
     });
-    if(list.length>=5){ WORDS=list; console.log("words.xlsx loaded:",list.length); }
+    if(!first){ WORDS=SETS[sel.value]; }
+    sel.addEventListener("change",function(){ if(SETS[sel.value]) WORDS=SETS[sel.value]; });
   }).catch(function(){});
 })();
 var SUSHI = ["🍣","🍙","🍤","🍥","🥟","🍡"];
