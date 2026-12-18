@@ -26,9 +26,9 @@
   .top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
   .back{color:var(--muted);text-decoration:none;font-weight:800}
   .back:hover{color:var(--cream)}
-  h1{margin:2px 0 0;font-size:clamp(38px,6vw,62px);line-height:1;letter-spacing:.015em;text-shadow:0 4px 0 rgba(0,0,0,.22)}
-  h1 .the{color:var(--coral)}
-  h1 .jp{font-size:.42em;color:var(--amber);vertical-align:.28em;margin-left:.18em;letter-spacing:.18em}
+  h1{margin:2px 0 0;font-size:clamp(42px,7vw,72px);line-height:.95;letter-spacing:.015em;text-transform:uppercase;color:#fff8ec;text-shadow:0 0 8px rgba(255,107,74,.85),0 0 24px rgba(255,58,48,.55),0 5px 0 #7f1d1d}
+  h1 .the{color:#7dd3fc;text-shadow:0 0 8px rgba(56,189,248,.9),0 0 24px rgba(14,165,233,.55),0 5px 0 #164e63}
+  h1 .jp{display:block;font-size:clamp(13px,2vw,18px);color:var(--amber);letter-spacing:.34em;margin-top:8px;text-shadow:0 0 14px rgba(255,197,61,.65)}
   .sub{color:var(--muted);font-weight:800;margin-top:7px}
   .sound-btn{background:rgba(24,35,56,.9);color:var(--cream);border:1.5px solid var(--border);padding:11px 18px;font-size:15px}
   .hud{display:grid;grid-template-columns:1.15fr 1.45fr .9fr .75fr;gap:12px;margin:20px 0 10px}
@@ -51,7 +51,9 @@
     position:relative;height:342px;overflow:hidden;border:2px solid #405474;border-radius:26px;
     background:
       radial-gradient(620px 210px at 50% 8%,rgba(255,197,61,.20),transparent 68%),
-      linear-gradient(180deg,#26385c 0,#1a2947 43%,#14213a 68%,#0d1628 100%);
+      repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 2px,transparent 2px 34px),
+      repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 2px,transparent 2px 74px),
+      linear-gradient(180deg,#3b2340 0,#26385c 42%,#14213a 68%,#0d1628 100%);
     box-shadow:0 22px 50px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.12);
   }
   .belt-wrap::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.34) 100%);z-index:8}
@@ -59,17 +61,25 @@
   .belt-wrap.flash-gold{animation:goldFlash .38s ease}
   @keyframes redFlash{35%{box-shadow:0 0 0 5px rgba(232,58,48,.75),0 22px 50px rgba(0,0,0,.34)}}
   @keyframes goldFlash{35%{box-shadow:0 0 0 5px rgba(255,197,61,.8),0 22px 50px rgba(0,0,0,.34)}}
-  .noren{position:absolute;top:0;left:0;right:0;height:74px;display:flex;gap:5px;padding:0 18px;z-index:2;filter:drop-shadow(0 8px 10px rgba(0,0,0,.28))}
-  .noren span{flex:1;background:linear-gradient(180deg,#c92f28,#9f1f22);border-radius:0 0 8px 8px;color:#fff3d6;display:grid;place-items:center;font-size:29px;font-weight:900;letter-spacing:.1em;border-left:1px solid rgba(255,255,255,.14);border-right:1px solid rgba(0,0,0,.2)}
-  .lantern{position:absolute;top:82px;width:54px;height:68px;border-radius:48% 48% 46% 46%;z-index:2;
-    background:radial-gradient(circle at 50% 38%,#fff7cf,#ffb84d 55%,#e66a2e);box-shadow:0 0 34px rgba(255,170,60,.55),inset 0 0 0 2px rgba(122,53,20,.18);
+  .noren{position:absolute;top:0;left:0;right:0;height:58px;display:flex;gap:4px;padding:0 14px;z-index:2;filter:drop-shadow(0 8px 10px rgba(0,0,0,.28))}
+  .noren span{flex:1;clip-path:polygon(0 0,100% 0,50% 100%);display:grid;place-items:start center;padding-top:7px;color:#fff;font-size:18px;font-weight:900}
+  .noren span:nth-child(3n+1){background:linear-gradient(180deg,#dc2626,#991b1b)}
+  .noren span:nth-child(3n+2){background:linear-gradient(180deg,#fff7ed,#fed7aa);color:#1d4ed8}
+  .noren span:nth-child(3n){background:linear-gradient(180deg,#2563eb,#1e3a8a)}
+  .lantern{position:absolute;top:86px;width:76px;height:42px;border-radius:999px;z-index:2;border:3px solid #fda4af;
+    background:rgba(40,8,24,.72);box-shadow:0 0 22px rgba(244,114,182,.75),inset 0 0 16px rgba(244,114,182,.45);
     transform-origin:50% -18px;animation:sway 3.4s ease-in-out infinite alternate}
   .lantern::before{content:"";position:absolute;left:50%;top:-20px;width:2px;height:22px;background:#2b1b12}
-  .lantern::after{content:"寿";position:absolute;inset:0;display:grid;place-items:center;color:#8f241f;font-weight:900;font-size:25px}
+  .lantern::after{position:absolute;inset:0;display:grid;place-items:center;color:#ffe4e6;font-weight:900;font-size:17px;letter-spacing:.14em;text-shadow:0 0 10px #f472b6}
+  .lantern.left::after{content:"OPEN"}.lantern.right::after{content:"EAT!"}
+  .neon-sign{position:absolute;left:50%;top:58px;transform:translateX(-50%);z-index:2;text-align:center;pointer-events:none}
+  .neon-sign .main{font-size:clamp(30px,5vw,52px);font-weight:900;letter-spacing:.06em;color:#fff7ed;text-shadow:0 0 8px #fb7185,0 0 24px #e11d48,0 0 42px rgba(225,29,72,.65)}
+  .neon-sign .main b{color:#bae6fd;text-shadow:0 0 8px #38bdf8,0 0 24px #0284c7}
+  .neon-sign .subsign{margin-top:1px;color:#fde68a;font-weight:900;letter-spacing:.32em;font-size:clamp(9px,1.5vw,13px);text-shadow:0 0 14px rgba(255,197,61,.8)}
   .lantern.left{left:34px}.lantern.right{right:34px;animation-delay:-1.7s}
   @keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
-  .menu-board{position:absolute;top:92px;z-index:1;background:linear-gradient(180deg,#fff6dc,#f2dfae);color:#51351f;border:4px solid #6b4025;border-radius:6px;padding:7px 10px;font-weight:900;line-height:1.45;box-shadow:0 8px 18px rgba(0,0,0,.25);writing-mode:vertical-rl;letter-spacing:.12em}
-  .menu-board.a{left:112px}.menu-board.b{right:112px}
+  .menu-board{position:absolute;top:140px;z-index:1;background:linear-gradient(180deg,#fff6dc,#f2dfae);color:#51351f;border:4px solid #6b4025;border-radius:8px;padding:8px 11px;font-weight:900;line-height:1.45;box-shadow:0 8px 18px rgba(0,0,0,.25);letter-spacing:.06em;text-align:center;font-size:13px}
+  .menu-board.a{left:28px;transform:rotate(-3deg)}.menu-board.b{right:28px;transform:rotate(3deg)}
   .chef{position:absolute;left:50%;bottom:112px;width:150px;height:132px;transform:translateX(-50%);z-index:1;opacity:.92;filter:drop-shadow(0 10px 12px rgba(0,0,0,.3))}
   .steam{position:absolute;bottom:150px;width:18px;height:54px;border-radius:50%;border-left:4px solid rgba(255,255,255,.34);filter:blur(1px);z-index:2;animation:steam 2.8s ease-in-out infinite}
   .steam.s1{left:43%}.steam.s2{left:50%;animation-delay:-.9s}.steam.s3{left:57%;animation-delay:-1.8s}
@@ -85,7 +95,7 @@
   .counter{position:absolute;left:0;right:0;bottom:0;height:60px;z-index:4;
     background:
       linear-gradient(180deg,rgba(255,220,170,.20),transparent 24%),
-      repeating-linear-gradient(90deg,var(--wood) 0 118px,var(--wood2) 118px 124px);
+      repeating-conic-gradient(#f8fafc 0% 25%,#1e293b 0% 50%) 0 0/42px 42px;
     border-top:5px solid #9a653c;box-shadow:inset 0 12px 18px rgba(255,255,255,.08)}
   .danger-zone{position:absolute;left:0;top:74px;bottom:58px;width:74px;z-index:2;background:linear-gradient(90deg,rgba(232,58,48,.24),transparent);border-right:2px dashed rgba(255,107,74,.45)}
   .danger-zone::after{content:"流れる！";position:absolute;left:8px;bottom:12px;color:#ffb0a3;font-size:12px;font-weight:900;writing-mode:vertical-rl;letter-spacing:.16em}
@@ -115,6 +125,19 @@
   .bite-ring .track{stroke:rgba(255,255,255,.16)}
   .bite-ring .prog{stroke:var(--teal);stroke-dasharray:314;stroke-dashoffset:314;transition:stroke-dashoffset .12s ease}
 
+  .game-controls{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin:0 0 10px}
+  .game-controls .status{margin-right:auto;color:var(--muted);font-weight:900;font-size:13px}
+  .pause-btn,.stop-btn{padding:10px 18px;font-size:15px;border:1.5px solid var(--border)}
+  .pause-btn{background:#24365a;color:var(--cream)}
+  .stop-btn{background:rgba(127,29,29,.9);color:#fff}
+  .pause-btn:disabled,.stop-btn:disabled{opacity:.38;cursor:not-allowed;filter:none}
+  body.paused .belt,body.paused .sushi-wrap,body.paused .lantern,body.paused .steam{animation-play-state:paused}
+  .pause-menu{position:absolute;inset:0;z-index:14;display:none;place-items:center;background:rgba(5,10,20,.58);backdrop-filter:blur(3px);text-align:center;padding:20px}
+  .pause-menu.show{display:grid}
+  .pause-card{background:rgba(17,27,46,.96);border:2px solid #43587a;border-radius:24px;padding:24px 28px;box-shadow:0 24px 54px rgba(0,0,0,.45);max-width:min(440px,92%)}
+  .pause-card h2{margin:0 0 6px;font-size:38px;letter-spacing:.08em;color:var(--cream);text-shadow:0 0 18px rgba(56,189,248,.55)}
+  .pause-card p{margin:0 0 18px;color:var(--muted);font-weight:800}
+  .pause-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .overlay{position:absolute;inset:0;z-index:12;display:none;place-items:center;pointer-events:none;text-align:center}
   .overlay.show{display:grid}
   .overlay .big-text{font-size:clamp(58px,11vw,118px);font-weight:900;color:var(--cream);text-shadow:0 7px 0 #9f1f22,0 16px 34px rgba(0,0,0,.55);letter-spacing:.04em}
@@ -188,8 +211,11 @@
     body.playing .meter-row{margin:4px 2px 8px;font-size:11px;gap:8px}
     body.playing .meter{height:12px}
     body.playing .belt-wrap{height:226px;border-radius:20px}
-    body.playing .noren{height:46px;padding:0 8px}.noren span{font-size:20px}
-    body.playing .lantern{top:54px;width:36px;height:46px}body.playing .lantern::after{font-size:18px}
+    body.playing .noren{height:38px;padding:0 6px}.noren span{font-size:13px}
+    body.playing .lantern{display:none}
+    body.playing .neon-sign{top:36px}body.playing .neon-sign .main{font-size:27px}body.playing .neon-sign .subsign{display:none}
+    body.playing .game-controls{margin-bottom:7px}.game-controls .status{display:none}
+    body.playing .pause-btn,body.playing .stop-btn{padding:8px 14px;font-size:14px}
     body.playing .chef{width:96px;height:86px;bottom:82px}
     body.playing .belt{bottom:42px;height:50px}body.playing .counter{height:44px}
     body.playing .danger-zone{top:46px;bottom:42px;width:48px}
@@ -212,7 +238,7 @@
     body.playing .hud{margin-bottom:4px}body.playing .meter-row{display:none}
   }
   @media(max-width:760px){
-    .hud{grid-template-columns:repeat(2,1fr)} .belt-wrap{height:300px}.menu-board{display:none}.lantern{width:42px;height:54px}.lantern.left{left:14px}.lantern.right{right:14px}
+    .hud{grid-template-columns:repeat(2,1fr)} .belt-wrap{height:300px}.menu-board{display:none}.lantern{width:62px;height:36px}.lantern.left{left:10px}.lantern.right{right:10px}.neon-sign{top:52px}
     .plate{width:146px;margin-left:-73px;bottom:82px}.sushi-svg{width:104px;height:76px}.sushi-wrap{height:76px}.dish{width:122px}.plate-label{font-size:16px}
     .result-grid{grid-template-columns:repeat(2,1fr)} .mode{min-width:145px;padding:12px 16px}.start{width:100%}
   }
@@ -227,8 +253,8 @@
   <div class="top">
     <div>
       <a class="back" href="../">← 英語学習サイト</a>
-      <h1><span class="the">The</span> Sushi<span class="jp">英語打</span></h1>
-      <div class="sub">流れる前に英単語を打って食べよう。コース料金より多く食べれば「お得」！</div>
+      <h1><span class="the">The</span> Sushi<span class="jp">AMERICAN SUSHI DINER</span></h1>
+      <div class="sub">ALL YOU CAN TYPE! 流れる前に英単語を打って食べよう。コース料金より多く食べれば「お得」！</div>
     </div>
     <div style="display:flex;gap:9px;flex-wrap:wrap">
       <button class="sound-btn keyboard-toggle" id="keyboardToggle" type="button">画面キーボード</button>
@@ -243,20 +269,28 @@
     <div class="stat"><div class="label">皿</div><div class="value" id="plates">0</div><div class="target-note" id="accuracyNote">正確率 --%</div></div>
   </div>
 
-  <div class="meter-row" id="meterRow"><span>連打メーター</span><div class="meter"><div class="meter-fill" id="meterFill"></div></div><span id="meterNote">満タンで +2秒</span></div>
+  <div class="meter-row" id="meterRow"><span>連打メーター</span><div class="meter"><div class="meter-fill" id="meterFill"></div></div><span id="meterNote">満タンで +3秒</span></div>
+  <div class="game-controls" aria-label="ゲーム操作">
+    <span class="status" id="gameStatus">コースを選んでスタート</span>
+    <button class="pause-btn" id="pauseBtn" type="button" disabled>一時停止</button>
+    <button class="stop-btn" id="stopBtn" type="button" disabled>中止</button>
+  </div>
 
   <div class="belt-wrap" id="beltWrap">
-    <div class="noren" aria-hidden="true"><span>英</span><span>語</span><span>寿</span><span>司</span><span>打</span></div>
+    <div class="noren" aria-hidden="true"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+    <div class="neon-sign" aria-hidden="true"><div class="main"><b>THE</b> SUSHI</div><div class="subsign">AMERICAN SUSHI DINER</div></div>
     <div class="lantern left" aria-hidden="true"></div><div class="lantern right" aria-hidden="true"></div>
-    <div class="menu-board a" aria-hidden="true">本日のおすすめ</div>
-    <div class="menu-board b" aria-hidden="true">高級ネタ入荷</div>
+    <div class="menu-board a" aria-hidden="true">CALIFORNIA<br>ROLL</div>
+    <div class="menu-board b" aria-hidden="true">DRAGON<br>ROLL</div>
     <svg class="chef" viewBox="0 0 160 140" aria-hidden="true">
       <ellipse cx="80" cy="128" rx="58" ry="12" fill="rgba(0,0,0,.25)"/>
-      <path d="M38 132c4-38 18-58 42-58s38 20 42 58z" fill="#f7f0df"/>
-      <path d="M62 82l18 24 18-24-10-8H72z" fill="#d8e2ef"/>
+      <path d="M38 132c4-38 18-58 42-58s38 20 42 58z" fill="#2563eb"/>
+      <path d="M62 82l18 24 18-24-10-8H72z" fill="#dc2626"/>
       <circle cx="80" cy="52" r="31" fill="#f2bd91"/>
-      <path d="M47 42c2-24 16-34 33-34s31 10 33 34c-20-8-46-8-66 0z" fill="#fffaf0"/>
-      <rect x="45" y="38" width="70" height="13" rx="6" fill="#e83a30"/>
+      <ellipse cx="80" cy="39" rx="49" ry="13" fill="#92400e"/>
+      <path d="M52 39c2-22 13-31 28-31s26 9 28 31c-17-7-39-7-56 0z" fill="#b45309"/>
+      <rect x="51" y="34" width="58" height="9" rx="4" fill="#7c2d12"/>
+      <path d="M49 52h62l-7 11H56z" fill="#111827" opacity=".88"/>
       <circle cx="68" cy="57" r="3.5" fill="#26324a"/><circle cx="92" cy="57" r="3.5" fill="#26324a"/>
       <path d="M68 70q12 9 24 0" fill="none" stroke="#8a4b32" stroke-width="4" stroke-linecap="round"/>
       <circle cx="57" cy="67" r="6" fill="#ff9d8a" opacity=".65"/><circle cx="103" cy="67" r="6" fill="#ff9d8a" opacity=".65"/>
@@ -267,6 +301,17 @@
     <div class="counter"></div>
     <div class="overlay" id="overlay"><div><div class="big-text" id="overlayBig">3</div><div class="sub-text" id="overlaySub"></div></div></div>
     <div class="stamp" id="stamp">MISS!</div>
+    <div class="pause-menu" id="pauseMenu" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <div class="pause-card">
+        <h2 id="pauseTitle">PAUSED</h2>
+        <p>一時停止中です。寿司もタイマーも止まっています。</p>
+        <div class="pause-actions">
+          <button class="start" id="resumeBtn" type="button" style="font-size:18px;padding:13px 28px">再開する</button>
+          <button class="pause-btn" id="restartBtn" type="button">最初から</button>
+          <button class="stop-btn" id="stopBtn2" type="button">中止する</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="answer" id="answerBox">
@@ -279,9 +324,9 @@
 
   <div class="controls">
     <select id="setSelect" aria-label="単語セット"><option>基本セット</option></select>
-    <button class="mode on" data-mode="easy" type="button">お手軽コース<small>¥3,000 ・ 60秒 ・ 表示あり</small></button>
-    <button class="mode" data-mode="normal" type="button">おすすめコース<small>¥5,000 ・ 90秒 ・ 表示あり</small></button>
-    <button class="mode" data-mode="hard" type="button">高級コース<small>¥10,000 ・ 120秒 ・ 表示なし</small></button>
+    <button class="mode on" data-mode="easy" type="button">VALUE コース<small>お手軽 ¥3,000 ・ 60秒 ・ 表示あり</small></button>
+    <button class="mode" data-mode="normal" type="button">CLASSIC コース<small>おすすめ ¥5,000 ・ 90秒 ・ 表示あり</small></button>
+    <button class="mode" data-mode="hard" type="button">PREMIUM コース<small>高級 ¥10,000 ・ 120秒 ・ 最初の1文字だけ</small></button>
     <button class="start" id="startBtn" type="button">スタート</button>
   </div>
 
@@ -345,15 +390,16 @@ var SETS = {"基本セット": null};
 
 var REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var COURSES = {
-  easy:   {name:"お手軽コース", target:3000,  time:60,  speed:44, show:true,  min:2, max:7,  beltClass:"slow"},
-  normal: {name:"おすすめコース", target:5000, time:90,  speed:60, show:true,  min:5, max:10, beltClass:""},
-  hard:   {name:"高級コース",   target:10000, time:120, speed:80, show:false, min:9, max:99, beltClass:"fast"}
+  easy:   {name:"VALUE（お手軽）コース",   target:3000,  time:60,  speed:30, show:true,  min:2, max:6,  beltClass:"slow"},
+  normal: {name:"CLASSIC（おすすめ）コース", target:5000,  time:90,  speed:42, show:true,  min:5, max:9,  beltClass:""},
+  hard:   {name:"PREMIUM（高級）コース",   target:10000, time:120, speed:56, show:false, min:8, max:99, beltClass:"fast"}
 };
 var mode="easy";
-var playing=false, starting=false, queue=[], current=null, typed="";
+var playing=false, starting=false, paused=false, queue=[], current=null, typed="";
 var score=0, combo=0, maxCombo=0, eaten=0, missed=[], timeLeft=60, elapsed=0;
-var lastTs=0, raf=null, timer=null, correctKeys=0, totalKeys=0, streakKeys=0, lastWholeSecond=99;
-var METER_MAX=30;
+var lastTs=0, raf=null, timer=null, countdownTimer=null, correctKeys=0, totalKeys=0, streakKeys=0, lastWholeSecond=99;
+var adaptiveFactor=1;
+var METER_MAX=24;
 var soundOn=true, audioCtx=null, masterGain=null;
 var keyboardForced=false;
 function isSmallScreen(){return window.matchMedia("(max-width: 820px)").matches}
@@ -366,9 +412,9 @@ function yen(n){return "¥"+Math.round(n).toLocaleString("ja-JP")}
 function course(){return COURSES[mode]}
 function priceFor(en){
   var n=en.replace(/[^a-z]/g,"").length;
-  if(n<=3)return 100; if(n===4)return 120; if(n===5)return 150; if(n===6)return 190;
-  if(n===7)return 230; if(n===8)return 280; if(n===9)return 340; if(n===10)return 400;
-  if(n===11)return 460; return 520;
+  if(n<=3)return 140; if(n===4)return 170; if(n===5)return 210; if(n===6)return 260;
+  if(n===7)return 320; if(n===8)return 380; if(n===9)return 460; if(n===10)return 540;
+  if(n===11)return 620; return 700;
 }
 function plateColor(price){
   if(price>=400)return "#2b2b35"; if(price>=300)return "#d4af37"; if(price>=220)return "#c0392b";
@@ -412,6 +458,7 @@ function sushiSVG(price){
       +'<path d="M14 58c8-25 28-38 50-38s42 13 50 38c-28 13-72 13-100 0z" fill="'+kind.top+'"/>'
       +'<path d="M34 34l14 25M58 27l13 29M82 29l12 27" stroke="'+kind.stripe+'" stroke-width="7" stroke-linecap="round" opacity=".8"/>'
       +(kind.top==="#f6c453"?'<rect x="57" y="22" width="15" height="52" rx="4" fill="#17352b"/>':"")
+      +'<path d="M24 47l12 9 12-9 12 9 12-9 12 9 12-9" fill="none" stroke="#7c2d12" stroke-width="4" stroke-linecap="round" opacity=".72"/>'
       +'<ellipse cx="64" cy="78" rx="43" ry="7" fill="rgba(0,0,0,.14)"/>';
   }
   return '<svg class="sushi-svg" viewBox="0 0 128 92" aria-hidden="true">'+body+'</svg>';
@@ -488,9 +535,10 @@ function makePlate(item,x){
 }
 function refill(){
   var w=$("beltWrap").clientWidth;
-  var lastX=queue.length?queue[queue.length-1].x:w*.66;
+  var spacing=isSmallScreen()?138:170;
+  var lastX=queue.length?queue[queue.length-1].x:w*.72;
   while(queue.length<5){
-    if(queue.length)lastX+=188;
+    if(queue.length)lastX+=spacing;
     queue.push(makePlate(pickWord(),lastX));
   }
   current=queue[0]||null;
@@ -502,13 +550,13 @@ function renderPrompt(justIndex){
   $("promptJa").textContent=current.ja+"　"+yen(current.price);
   var en=current.en,html="";
   for(var i=0;i<en.length;i++){
-    var ch=course().show?en[i]:"_";
+    var ch=(course().show||i===0)?en[i]:"_";
     if(i<typed.length)html+='<span class="ok'+(i===justIndex?" just":"")+'">'+en[i]+"</span>";
     else if(i===typed.length)html+='<span class="cursor">'+ch+"</span>";
     else html+='<span class="rest">'+ch+"</span>";
   }
   $("letters").innerHTML=html;
-  $("hint").textContent=course().show?"表示のとおりタイプしよう":"ヒントなし！思い出してタイプしよう";
+  $("hint").textContent=course().show?"表示のとおりタイプしよう":"最初の1文字だけ表示。思い出してタイプしよう";
 }
 function updateBite(){
   if(!current)return;
@@ -562,7 +610,8 @@ function showStamp(text){
 function eatCurrent(){
   var p=queue.shift();if(!p)return;
   p.state="done";combo++;maxCombo=Math.max(maxCombo,combo);
-  var bonus=Math.min(Math.max(combo-1,0),10)*20;
+  var bonus=Math.min(Math.max(combo-1,0),10)*30;
+  adaptiveFactor=Math.min(1.18,adaptiveFactor+.025);
   var gain=p.price+bonus;score+=gain;eaten++;
   soundEat();burstAtPlate(p,combo>=5||p.price>=340);flashBelt("flash-gold");
   popText(Math.max(8,p.x-62),238,"+"+yen(gain),"");
@@ -577,17 +626,24 @@ function eatCurrent(){
   }else p.el.classList.add("missed");
   setTimeout(function(){p.el.remove()},720);
   typed="";updateHud();refill();
+  var bw=$("beltWrap").clientWidth;
+  if(current&&current.x>bw*.78){
+    var shift=current.x-bw*.78;
+    queue.forEach(function(q){q.x-=shift;q.el.style.left=q.x+"px"});
+  }
 }
 function missCurrent(){
   var p=queue.shift();if(!p)return;
   p.state="missed";p.el.classList.add("missed");missed.push(p.ja+" = "+p.en);
-  combo=0;streakKeys=0;typed="";soundMiss();showStamp("流れた！");flashBelt("flash-red");
+  combo=0;streakKeys=Math.floor(streakKeys/2);typed="";adaptiveFactor=Math.max(.78,adaptiveFactor-.07);
+  soundMiss();showStamp("流れた！");flashBelt("flash-red");
   if(window.anime&&!REDUCED_MOTION)anime({targets:p.inner,translateY:42,rotate:-10,opacity:0,duration:560,easing:"easeInCubic"});
   setTimeout(function(){p.el.remove()},620);
   updateHud();refill();
 }
 function wrongKey(){
-  combo=0;streakKeys=0;soundMiss();showStamp("MISS!");flashBelt("flash-red");
+  combo=0;streakKeys=Math.max(0,streakKeys-8);adaptiveFactor=Math.max(.78,adaptiveFactor-.035);
+  soundMiss();showStamp("MISS!");flashBelt("flash-red");
   var box=$("answerBox");box.classList.remove("shake");void box.offsetWidth;box.classList.add("shake");
   if(current&&window.anime&&!REDUCED_MOTION){
     anime({targets:current.inner,translateX:[-9,8,-5,0],duration:300,easing:"easeOutCubic"});
@@ -603,24 +659,28 @@ function updateHud(){
   $("targetFill").style.width=Math.min(100,score/c.target*100)+"%";
   $("targetNote").textContent=score>=c.target?"元が取れた！ +"+yen(score-c.target):"元まであと "+yen(c.target-score);
   $("combo").textContent=combo;
-  $("comboNote").textContent=combo>=10?"ボーナス最大 +¥200":combo>=2?"次は +"+yen(Math.min(combo,10)*20)+" ボーナス":"連続でボーナス";
+  $("comboNote").textContent=combo>=10?"ボーナス最大 +¥300":combo>=2?"次は +"+yen(Math.min(combo,10)*30)+" ボーナス":"連続でボーナス";
   $("plates").textContent=eaten;
   $("accuracyNote").textContent="正確率 "+(totalKeys?Math.round(correctKeys/totalKeys*100):"--")+"%";
   $("meterFill").style.width=(streakKeys/METER_MAX*100)+"%";
   $("meterRow").classList.toggle("full",streakKeys>=METER_MAX*.8);
-  $("meterNote").textContent=streakKeys?streakKeys+" / "+METER_MAX+" 打":"満タンで +2秒";
+  $("meterNote").textContent=streakKeys?streakKeys+" / "+METER_MAX+" 打":"満タンで +3秒";
 }
 function loop(ts){
-  if(!playing)return;
+  if(!playing||paused)return;
   if(!lastTs)lastTs=ts;
   var dt=Math.min(.05,(ts-lastTs)/1000);lastTs=ts;
-  var speed=course().speed*(1+Math.min(.28,elapsed/course().time*.28));
+  var widthScale=Math.max(.58,Math.min(1.05,$("beltWrap").clientWidth/900));
+  var warmup=elapsed<8?.72:elapsed<22?.72+(elapsed-8)/14*.28:1;
+  var finale=timeLeft<=10?1.07:1;
+  var mercy=(current&&current.x<150&&typed.length>=Math.ceil(current.en.length/2))?.45:1;
+  var speed=course().speed*widthScale*warmup*finale*adaptiveFactor*mercy;
   var dx=speed*dt;
   queue.forEach(function(p){
     p.x-=dx;p.el.style.left=p.x+"px";
     p.el.classList.toggle("danger",p===current&&p.x<150);
   });
-  if(current&&current.x<42)missCurrent();
+  if(current&&current.x<28)missCurrent();
   raf=requestAnimationFrame(loop);
 }
 function showOverlay(big,sub){
@@ -631,12 +691,15 @@ function showOverlay(big,sub){
 function hideOverlay(){$("overlay").classList.remove("show")}
 function start(){
   if(starting)return;
+  clearTimeout(countdownTimer);clearInterval(timer);cancelAnimationFrame(raf);
   ensureAudio();
   document.querySelectorAll(".plate").forEach(function(e){e.remove()});
   queue=[];typed="";score=0;combo=0;maxCombo=0;eaten=0;missed=[];elapsed=0;
   correctKeys=0;totalKeys=0;streakKeys=0;timeLeft=course().time;lastWholeSecond=99;
-  playing=false;starting=true;lastTs=0;
-  document.body.classList.add("playing");
+  playing=false;starting=true;paused=false;adaptiveFactor=mode==="easy"?.92:1;lastTs=0;
+  document.body.classList.add("playing");document.body.classList.remove("paused");
+  $("pauseMenu").classList.remove("show");$("pauseBtn").disabled=true;$("pauseBtn").textContent="一時停止";$("stopBtn").disabled=false;
+  $("gameStatus").textContent="まもなくスタート";
   if(isSmallScreen())window.scrollTo({top:0,behavior:REDUCED_MOTION?"auto":"smooth"});
   $("result").style.display="none";$("startBtn").textContent="もう一度";
   $("belt").className="belt "+course().beltClass;
@@ -646,12 +709,14 @@ function start(){
     if(i<steps.length){
       showOverlay(steps[i],i===0?course().name+" "+yen(course().target):"");
       tone(i===3?1046:659,.16,"triangle",.42,0);i++;
-      setTimeout(next,i===4?520:620);
+      countdownTimer=setTimeout(next,i===4?520:620);
     }else{
-      hideOverlay();starting=false;playing=true;lastTs=0;
+      hideOverlay();starting=false;playing=true;paused=false;lastTs=0;
+      $("pauseBtn").disabled=false;$("stopBtn").disabled=false;$("gameStatus").textContent="プレイ中（Escで一時停止）";
       cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
       clearInterval(timer);
       timer=setInterval(function(){
+        if(paused)return;
         timeLeft-=.1;elapsed+=.1;
         var whole=Math.ceil(timeLeft);
         if(whole!==lastWholeSecond){lastWholeSecond=whole;if(whole<=5&&whole>0)tone(880,.09,"sine",.3,0)}
@@ -664,12 +729,13 @@ function start(){
   next();
 }
 function finish(){
-  playing=false;starting=false;clearInterval(timer);cancelAnimationFrame(raf);hideOverlay();
-  document.body.classList.remove("playing");
+  playing=false;starting=false;paused=false;clearInterval(timer);cancelAnimationFrame(raf);hideOverlay();
+  document.body.classList.remove("playing");document.body.classList.remove("paused");
+  $("pauseMenu").classList.remove("show");$("pauseBtn").disabled=true;$("stopBtn").disabled=true;$("gameStatus").textContent="ゲーム終了";
   var c=course(),profit=score-c.target,win=profit>=0;
-  var rank=score>=c.target*1.35?"寿司マスター":win?"大将":score>=c.target*.75?"職人":score>=c.target*.45?"見習い":"お客さん";
+  var rank=score>=c.target*1.35?"SUSHI MASTER":win?"HEAD CHEF":score>=c.target*.75?"ROLL PRO":score>=c.target*.45?"APPRENTICE":"GUEST";
   var accuracy=totalKeys?Math.round(correctKeys/totalKeys*100):0;
-  var html='<div class="big">'+(win?"お得でした！":"元が取れませんでした…")+'</div>'
+  var html='<div class="big">'+(win?"GREAT JOB! お得でした！":"SO CLOSE! 元が取れませんでした…")+'</div>'
     +'<div class="profit '+(win?"plus":"minus")+'">'+c.name+' '+yen(c.target)+' → '+yen(score)+'（'+(win?"+":"−")+yen(Math.abs(profit))+'）</div>'
     +'<div style="font-weight:900;font-size:21px;margin-top:8px">称号：'+rank+'</div>'
     +'<div class="result-grid">'
@@ -699,7 +765,7 @@ function finish(){
 
 // ---- 入力（物理キーボード／画面キーボード共通）----
 function handleCharacter(ch,keyEl){
-  if(!playing||!current)return;
+  if(!playing||paused||!current)return;
   ch=String(ch).toLowerCase();
   if(!/^[a-z' -]$/.test(ch))return;
   totalKeys++;
@@ -707,8 +773,8 @@ function handleCharacter(ch,keyEl){
     typed+=ch;correctKeys++;streakKeys++;soundKey();sparkAtCurrent();
     if(keyEl){keyEl.classList.add("correct");setTimeout(function(){keyEl.classList.remove("correct")},180)}
     if(streakKeys>=METER_MAX){
-      streakKeys=0;timeLeft+=2;soundTimeUp();
-      popText(Math.max(8,current.x-54),292,"TIME +2秒","time");flashBelt("flash-gold");
+      streakKeys=0;timeLeft+=3;soundTimeUp();
+      popText(Math.max(8,current.x-54),292,"TIME +3秒","time");flashBelt("flash-gold");
     }
     if(typed===current.en)eatCurrent();
     else{renderPrompt(typed.length-1);updateBite();updateHud()}
@@ -745,6 +811,41 @@ $("keyboardToggle").addEventListener("click",function(){
   this.textContent=keyboardForced?"画面キーボード ON":"画面キーボード";
 });
 
+// ---- 一時停止・再開・中止 ----
+function pauseGame(){
+  if(!playing||paused)return;
+  paused=true;cancelAnimationFrame(raf);
+  document.body.classList.add("paused");$("pauseMenu").classList.add("show");
+  $("pauseBtn").textContent="再開";$("gameStatus").textContent="一時停止中";
+  tone(523,.12,"triangle",.35,0);
+}
+function resumeGame(){
+  if(!playing||!paused)return;
+  paused=false;lastTs=0;
+  document.body.classList.remove("paused");$("pauseMenu").classList.remove("show");
+  $("pauseBtn").textContent="一時停止";$("gameStatus").textContent="プレイ中（Escで一時停止）";
+  tone(784,.12,"triangle",.35,0);focusGameInput();
+  raf=requestAnimationFrame(loop);
+}
+function stopGame(){
+  clearTimeout(countdownTimer);clearInterval(timer);cancelAnimationFrame(raf);
+  playing=false;starting=false;paused=false;queue=[];current=null;typed="";
+  document.querySelectorAll(".plate").forEach(function(e){e.remove()});
+  document.body.classList.remove("playing");document.body.classList.remove("paused");
+  $("pauseMenu").classList.remove("show");hideOverlay();
+  $("pauseBtn").disabled=true;$("pauseBtn").textContent="一時停止";$("stopBtn").disabled=true;
+  $("gameStatus").textContent="中止しました";$("result").style.display="none";
+  resetHudForCourse();
+  $("promptJa").textContent="中止しました。THE SUSHIでまた遊ぼう！";
+  $("hint").textContent=isSmallScreen()?"スマホは画面キーボードで入力できます。OSのキーボードは開きません。":"コースを選んでスタートしてください。";
+  tone(392,.16,"triangle",.35,0,262);
+}
+$("pauseBtn").addEventListener("click",function(){paused?resumeGame():pauseGame()});
+$("resumeBtn").addEventListener("click",resumeGame);
+$("restartBtn").addEventListener("click",function(){stopGame();start()});
+$("stopBtn").addEventListener("click",stopGame);
+$("stopBtn2").addEventListener("click",stopGame);
+
 // ---- ランキング (Supabase) ----
 var SB_URL="https://synjoalefshehjlyxylx.supabase.co";
 var SB_KEY="sb_publishable_1FYbeJHemduakQipLp1f8w_iJ0nBpce";
@@ -773,6 +874,10 @@ loadRanking();resetHudForCourse();
 $("startBtn").addEventListener("click",start);
 document.addEventListener("keydown",function(e){
   var tag=(document.activeElement&&document.activeElement.tagName)||"";
+  if(playing&&e.key==="Escape"&&tag!=="INPUT"){
+    e.preventDefault();paused?resumeGame():pauseGame();return;
+  }
+  if(paused)return;
   if(!playing&&!starting&&(e.key==="Enter"||e.key===" ")&&tag!=="INPUT"&&tag!=="SELECT"&&tag!=="BUTTON"){
     e.preventDefault();start();return;
   }
