@@ -23,9 +23,10 @@
   .stat.combo .value{color:var(--amber)} .stat.score .value{color:var(--teal)}
   .belt-wrap{position:relative;background:linear-gradient(180deg,#1c2942,#141f33);border:1.5px solid var(--border);border-radius:24px;height:190px;overflow:hidden}
   .belt{position:absolute;left:0;right:0;bottom:34px;height:54px;background:repeating-linear-gradient(90deg,var(--belt) 0 54px,#2e3d5c 54px 58px);animation:beltmove 1.1s linear infinite;border-top:3px solid #3a4c70;border-bottom:3px solid #0c1424}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
   @keyframes beltmove{to{background-position-x:-58px}}
   .plate{position:absolute;bottom:52px;width:150px;margin-left:-75px;text-align:center;transition:none;will-change:left}
-  .sushi{font-size:58px;line-height:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+  .sushi{animation:bob 1.6s ease-in-out infinite;font-size:58px;line-height:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
   .dish{width:118px;height:20px;margin:-8px auto 0;background:radial-gradient(ellipse at center,#f4f7fb 0 55%,#c8d4e6 72%,#93a7c4 100%);border-radius:50%}
   .plate .ja{margin-top:8px;font-weight:800;font-size:19px;background:rgba(10,16,28,.72);display:inline-block;padding:3px 14px;border-radius:999px}
   .plate.current .ja{background:var(--coral);color:#fff;transform:scale(1.08)}
@@ -48,6 +49,7 @@
   .result{display:none;margin-top:18px;background:var(--panel);border:1.5px solid var(--border);border-radius:22px;padding:24px;text-align:center}
   .result .big{font-size:44px;font-weight:800;color:var(--amber)}
   .missed-list{color:var(--muted);font-weight:700;line-height:1.9;margin-top:10px}
+  .particle{position:absolute;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:5}
   .pop{position:absolute;font-weight:800;color:var(--amber);font-size:24px;pointer-events:none;animation:pop .8s ease-out forwards;text-shadow:0 2px 8px rgba(0,0,0,.5)}
   @keyframes pop{to{transform:translateY(-64px) scale(1.25);opacity:0}}
   #hiddenInput{position:absolute;opacity:0;pointer-events:none}
@@ -96,6 +98,7 @@
   <input id="hiddenInput" autocomplete="off" autocapitalize="none">
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script>
 var WORDS = [
@@ -190,12 +193,26 @@ function renderPrompt(){
 function popScore(x, text){
   var el=document.createElement("div"); el.className="pop"; el.textContent=text;
   el.style.left=x+"px"; el.style.bottom="150px"; $("beltWrap").appendChild(el);
+  if(window.anime) anime({targets:el,scale:[.6,1.25,1],duration:420,easing:"easeOutElastic(1,.55)"});
   setTimeout(function(){el.remove()},820);
 }
 function eatCurrent(){
   var p=queue.shift(); if(!p) return;
-  p.state="done"; p.el.classList.add("done");
-  setTimeout(function(){p.el.remove()},400);
+  p.state="done";
+  if(window.anime){
+    anime({targets:p.el,translateY:-70,scale:1.35,rotate:anime.random(-14,14),opacity:0,duration:520,easing:"easeOutElastic(1,.6)"});
+    for(var i=0;i<14;i++){
+      var pt=document.createElement("div"); pt.className="particle";
+      pt.style.background=["#fbbf24","#2dd4bf","#ff7a59","#f2f5fb"][i%4];
+      pt.style.left=p.x+"px"; pt.style.bottom="120px";
+      $("beltWrap").appendChild(pt);
+      anime({targets:pt,translateX:anime.random(-90,90),translateY:anime.random(-110,20),scale:[1,0],opacity:[1,0],duration:anime.random(520,860),easing:"easeOutCubic",complete:(function(el){return function(){el.remove()}})(pt)});
+    }
+    anime({targets:".stat.combo .value",scale:[1,1.35,1],duration:380,easing:"easeOutElastic(1,.5)"});
+  }else{
+    p.el.classList.add("done");
+  }
+  setTimeout(function(){p.el.remove()},620);
   eaten++; combo++; maxCombo=Math.max(maxCombo,combo);
   var gain = 100 + combo*10 + p.en.length*10;
   score += gain;
