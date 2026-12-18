@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="dark">
 <title>The Sushi | 英語タイピング</title>
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -163,6 +163,54 @@
   .name-row{margin-top:17px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .name-row input{font-family:inherit;font-weight:800;font-size:17px;padding:13px 16px;border-radius:14px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);text-align:center;min-width:min(320px,88vw)}
   #hiddenInput{position:absolute;opacity:0;pointer-events:none}
+  .touch-keyboard{display:none;margin-top:12px;background:rgba(10,17,32,.72);border:1.5px solid var(--border);border-radius:20px;padding:10px;box-shadow:0 14px 34px rgba(0,0,0,.24);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .touch-keyboard.show{display:block}
+  .kb-row{display:flex;gap:6px;justify-content:center;margin-top:6px}
+  .kb-row:first-child{margin-top:0}
+  .kb-key{flex:1 1 0;min-width:0;height:52px;padding:0;border-radius:12px;background:linear-gradient(180deg,#2a3a58,#1b2942);color:var(--cream);border:1px solid #43587a;font-size:21px;box-shadow:0 4px 0 #0a1120}
+  .kb-key:active{transform:translateY(3px) scale(.97);box-shadow:0 1px 0 #0a1120}
+  .kb-key.correct{background:linear-gradient(180deg,#14b8a6,#0f766e);border-color:var(--teal)}
+  .kb-key.wrong{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fca5a5}
+  .kb-key.wide{flex:2.6 1 0;font-size:16px}
+  .kb-key.symbol{flex:.78 1 0}
+  .keyboard-toggle{display:none}
+  @media(max-width:820px){
+    .touch-keyboard{display:block}
+    .keyboard-toggle{display:inline-block}
+    body.playing .wrap{padding:8px 10px 14px}
+    body.playing .top,body.playing .controls,body.playing #rankingBox{display:none}
+    body.playing .hud{grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 7px}
+    body.playing .stat{padding:7px 5px 8px;border-radius:13px}
+    body.playing .stat .label{font-size:9px;letter-spacing:.08em}
+    body.playing .stat .value{font-size:21px}
+    body.playing .target-note{display:none}
+    body.playing .target-line{height:6px;margin-top:4px}
+    body.playing .meter-row{margin:4px 2px 8px;font-size:11px;gap:8px}
+    body.playing .meter{height:12px}
+    body.playing .belt-wrap{height:226px;border-radius:20px}
+    body.playing .noren{height:46px;padding:0 8px}.noren span{font-size:20px}
+    body.playing .lantern{top:54px;width:36px;height:46px}body.playing .lantern::after{font-size:18px}
+    body.playing .chef{width:96px;height:86px;bottom:82px}
+    body.playing .belt{bottom:42px;height:50px}body.playing .counter{height:44px}
+    body.playing .danger-zone{top:46px;bottom:42px;width:48px}
+    body.playing .plate{bottom:62px;width:132px;margin-left:-66px}
+    body.playing .sushi-wrap{height:64px}body.playing .sushi-svg{width:92px;height:66px}
+    body.playing .dish{width:112px;height:26px}body.playing .plate-label{font-size:14px;padding:3px 7px 3px 10px;margin-top:4px}
+    body.playing .price{font-size:12px;padding:1px 6px}
+    body.playing .answer{margin-top:9px;min-height:92px;padding:10px 12px 11px;border-radius:17px}
+    body.playing .prompt-ja{font-size:25px}body.playing .letters{font-size:37px;margin-top:1px}
+    body.playing .hint{display:none}
+    body.playing .touch-keyboard{margin-top:9px;padding:8px;border-radius:17px}
+    body.playing .kb-key{height:49px;font-size:20px;border-radius:11px}
+  }
+  @media(max-width:820px) and (max-height:560px){
+    body.playing .belt-wrap{height:178px}
+    body.playing .plate{bottom:48px;transform:scale(.82);transform-origin:50% 100%}
+    body.playing .answer{min-height:76px;padding:7px 10px}
+    body.playing .prompt-ja{font-size:21px}body.playing .letters{font-size:31px}
+    body.playing .kb-key{height:41px;font-size:18px}
+    body.playing .hud{margin-bottom:4px}body.playing .meter-row{display:none}
+  }
   @media(max-width:760px){
     .hud{grid-template-columns:repeat(2,1fr)} .belt-wrap{height:300px}.menu-board{display:none}.lantern{width:42px;height:54px}.lantern.left{left:14px}.lantern.right{right:14px}
     .plate{width:146px;margin-left:-73px;bottom:82px}.sushi-svg{width:104px;height:76px}.sushi-wrap{height:76px}.dish{width:122px}.plate-label{font-size:16px}
@@ -182,7 +230,10 @@
       <h1><span class="the">The</span> Sushi<span class="jp">英語打</span></h1>
       <div class="sub">流れる前に英単語を打って食べよう。コース料金より多く食べれば「お得」！</div>
     </div>
-    <button class="sound-btn" id="soundBtn" type="button">音 ON</button>
+    <div style="display:flex;gap:9px;flex-wrap:wrap">
+      <button class="sound-btn keyboard-toggle" id="keyboardToggle" type="button">画面キーボード</button>
+      <button class="sound-btn" id="soundBtn" type="button">音 ON</button>
+    </div>
   </div>
 
   <div class="hud">
@@ -223,6 +274,8 @@
     <div class="letters" id="letters"></div>
     <div class="hint" id="hint">Enterキーでもスタートできます。間違えるとコンボと連打メーターがリセット。</div>
   </div>
+
+  <div class="touch-keyboard" id="touchKeyboard" aria-label="画面キーボード"></div>
 
   <div class="controls">
     <select id="setSelect" aria-label="単語セット"><option>基本セット</option></select>
@@ -302,6 +355,11 @@ var score=0, combo=0, maxCombo=0, eaten=0, missed=[], timeLeft=60, elapsed=0;
 var lastTs=0, raf=null, timer=null, correctKeys=0, totalKeys=0, streakKeys=0, lastWholeSecond=99;
 var METER_MAX=30;
 var soundOn=true, audioCtx=null, masterGain=null;
+var keyboardForced=false;
+function isSmallScreen(){return window.matchMedia("(max-width: 820px)").matches}
+function isTouchDevice(){return window.matchMedia("(pointer: coarse)").matches||"ontouchstart" in window}
+function useTouchKeyboard(){return keyboardForced||isSmallScreen()}
+function focusGameInput(){if(!useTouchKeyboard())$("hiddenInput").focus()}
 
 function $(id){return document.getElementById(id)}
 function yen(n){return "¥"+Math.round(n).toLocaleString("ja-JP")}
@@ -406,7 +464,9 @@ function resetHudForCourse(){
   score=0;combo=0;eaten=0;timeLeft=course().time;streakKeys=0;correctKeys=0;totalKeys=0;
   $("belt").className="belt "+course().beltClass;
   $("promptJa").textContent=course().name+"："+yen(course().target)+"分食べよう！";
-  $("letters").innerHTML=""; updateHud();
+  $("letters").innerHTML="";
+  $("hint").textContent=isSmallScreen()?"スマホは画面キーボードで入力できます。OSのキーボードは開きません。":"Enterキーでもスタートできます。間違えるとコンボと連打メーターがリセット。";
+  updateHud();
 }
 
 function makePlate(item,x){
@@ -576,9 +636,11 @@ function start(){
   queue=[];typed="";score=0;combo=0;maxCombo=0;eaten=0;missed=[];elapsed=0;
   correctKeys=0;totalKeys=0;streakKeys=0;timeLeft=course().time;lastWholeSecond=99;
   playing=false;starting=true;lastTs=0;
+  document.body.classList.add("playing");
+  if(isSmallScreen())window.scrollTo({top:0,behavior:REDUCED_MOTION?"auto":"smooth"});
   $("result").style.display="none";$("startBtn").textContent="もう一度";
   $("belt").className="belt "+course().beltClass;
-  refill();updateHud();$("hiddenInput").focus();
+  refill();updateHud();focusGameInput();
   var steps=["3","2","1","スタート！"],i=0;
   function next(){
     if(i<steps.length){
@@ -596,13 +658,14 @@ function start(){
         updateHud();
         if(timeLeft<=0)finish();
       },100);
-      $("hiddenInput").focus();
+      focusGameInput();
     }
   }
   next();
 }
 function finish(){
   playing=false;starting=false;clearInterval(timer);cancelAnimationFrame(raf);hideOverlay();
+  document.body.classList.remove("playing");
   var c=course(),profit=score-c.target,win=profit>=0;
   var rank=score>=c.target*1.35?"寿司マスター":win?"大将":score>=c.target*.75?"職人":score>=c.target*.45?"見習い":"お客さん";
   var accuracy=totalKeys?Math.round(correctKeys/totalKeys*100):0;
@@ -631,7 +694,56 @@ function finish(){
     })();
   }
   updateHud();
+  if(isSmallScreen())setTimeout(function(){$("result").scrollIntoView({behavior:REDUCED_MOTION?"auto":"smooth",block:"start"})},80);
 }
+
+// ---- 入力（物理キーボード／画面キーボード共通）----
+function handleCharacter(ch,keyEl){
+  if(!playing||!current)return;
+  ch=String(ch).toLowerCase();
+  if(!/^[a-z' -]$/.test(ch))return;
+  totalKeys++;
+  if(ch===current.en[typed.length]){
+    typed+=ch;correctKeys++;streakKeys++;soundKey();sparkAtCurrent();
+    if(keyEl){keyEl.classList.add("correct");setTimeout(function(){keyEl.classList.remove("correct")},180)}
+    if(streakKeys>=METER_MAX){
+      streakKeys=0;timeLeft+=2;soundTimeUp();
+      popText(Math.max(8,current.x-54),292,"TIME +2秒","time");flashBelt("flash-gold");
+    }
+    if(typed===current.en)eatCurrent();
+    else{renderPrompt(typed.length-1);updateBite();updateHud()}
+  }else{
+    if(keyEl){keyEl.classList.add("wrong");setTimeout(function(){keyEl.classList.remove("wrong")},220)}
+    wrongKey();
+  }
+}
+function buildTouchKeyboard(){
+  var rows=["qwertyuiop","asdfghjkl","zxcvbnm"];
+  var wrap=$("touchKeyboard");wrap.innerHTML="";
+  rows.forEach(function(row){
+    var rowEl=document.createElement("div");rowEl.className="kb-row";
+    row.split("").forEach(function(ch){
+      var b=document.createElement("button");b.type="button";b.className="kb-key";b.textContent=ch.toUpperCase();b.dataset.key=ch;
+      b.setAttribute("aria-label",ch);
+      b.addEventListener("pointerdown",function(e){e.preventDefault();ensureAudio();handleCharacter(ch,b)});
+      rowEl.appendChild(b);
+    });
+    wrap.appendChild(rowEl);
+  });
+  var bottom=document.createElement("div");bottom.className="kb-row";
+  [["'","'","symbol"],["-","-","symbol"],[" ","SPACE","wide"]].forEach(function(spec){
+    var b=document.createElement("button");b.type="button";b.className="kb-key "+spec[2];b.textContent=spec[1];b.dataset.key=spec[0];
+    b.addEventListener("pointerdown",function(e){e.preventDefault();ensureAudio();handleCharacter(spec[0],b)});
+    bottom.appendChild(b);
+  });
+  wrap.appendChild(bottom);
+}
+buildTouchKeyboard();
+$("keyboardToggle").addEventListener("click",function(){
+  keyboardForced=!keyboardForced;
+  $("touchKeyboard").classList.toggle("show",keyboardForced);
+  this.textContent=keyboardForced?"画面キーボード ON":"画面キーボード";
+});
 
 // ---- ランキング (Supabase) ----
 var SB_URL="https://synjoalefshehjlyxylx.supabase.co";
@@ -666,21 +778,10 @@ document.addEventListener("keydown",function(e){
   }
   if(!playing||!current)return;
   if(e.key.length!==1)return;
-  var ch=e.key.toLowerCase();
-  if(!/[a-z' -]/.test(ch))return;
-  totalKeys++;
-  if(ch===current.en[typed.length]){
-    typed+=ch;correctKeys++;streakKeys++;soundKey();sparkAtCurrent();
-    if(streakKeys>=METER_MAX){
-      streakKeys=0;timeLeft+=2;soundTimeUp();
-      popText(Math.max(8,current.x-54),292,"TIME +2秒","time");flashBelt("flash-gold");
-    }
-    if(typed===current.en)eatCurrent();
-    else{renderPrompt(typed.length-1);updateBite();updateHud()}
-  }else wrongKey();
+  handleCharacter(e.key,null);
 });
-$("beltWrap").addEventListener("click",function(){$("hiddenInput").focus()});
-$("answerBox").addEventListener("click",function(){$("hiddenInput").focus()});
+$("beltWrap").addEventListener("click",focusGameInput);
+$("answerBox").addEventListener("click",focusGameInput);
 </script>
 <script src="../assets/site-motion.js"></script>
 </body>
