@@ -92,6 +92,7 @@
   <input id="hiddenInput" autocomplete="off" autocapitalize="none">
 </div>
 
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script>
 var WORDS = [
 ["りんご","apple"],["本","book"],["猫","cat"],["犬","dog"],["学校","school"],["先生","teacher"],["友達","friend"],["水","water"],["音楽","music"],["映画","movie"],
@@ -107,6 +108,25 @@ var WORDS = [
 ["環境","environment"],["技術","technology"],["情報","information"],["社会","society"],["文化","culture"],["歴史","history"],["科学","science"],["自然","nature"],["地球","earth"],["宇宙","space"],
 ["経験","experience"],["知識","knowledge"],["練習","practice"],["挑戦","challenge"],["成功","success"],["失敗","failure"],["努力","effort"],["勇気","courage"],["自由","freedom"],["平和","peace"]
 ];
+
+// words.xlsx があれば読み込んで単語リストを差し替える（A列=日本語, B列=英単語）
+(function(){
+  if(typeof XLSX==="undefined") return;
+  fetch("words.xlsx").then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
+  .then(function(buf){
+    var wb=XLSX.read(buf,{type:"array"});
+    var rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});
+    var list=[];
+    rows.forEach(function(row){
+      if(!row||row.length<2) return;
+      var ja=String(row[0]).trim(), en=String(row[1]).trim().toLowerCase();
+      if(!ja||!/^[a-z][a-z' -]*$/.test(en)) return;
+      if(en==="english"||ja==="日本語") return;
+      list.push([ja,en]);
+    });
+    if(list.length>=5){ WORDS=list; console.log("words.xlsx loaded:",list.length); }
+  }).catch(function(){});
+})();
 var SUSHI = ["🍣","🍙","🍤","🍥","🥟","🍡"];
 var MODES = {easy:{time:60,speed:26,show:true}, normal:{time:60,speed:38,show:true}, hard:{time:60,speed:52,show:false}};
 var mode = "easy";
