@@ -1,0 +1,1361 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="data:," />
+    <title>英語授業ダッシュボード</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #e9eef7;
+        --bg-glow: #dbe7fb;
+        --panel: #ffffff;
+        --panel-2: #f2f6fd;
+        --border: #d3def1;
+        --text: #14213d;
+        --muted: #5b6b8c;
+        --timer: #e8502f;
+        --timer-soft: #fdeae5;
+        --watch: #0b8f81;
+        --watch-soft: #e0f4f1;
+        --wps: #b45309;
+        --wps-soft: #fdf0dc;
+        --go: #16a34a;
+        --go-dark: #15803d;
+        --danger: #dc2626;
+        --chip: #eef3fb;
+        --chip-active-bg: #14213d;
+        --chip-active-text: #ffffff;
+        --shadow: 0 10px 30px rgba(20, 33, 61, 0.1);
+        --track: #e2e9f5;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0c1425;
+          --bg-glow: #16264a;
+          --panel: #141f38;
+          --panel-2: #101a30;
+          --border: #26355c;
+          --text: #f4f7ff;
+          --muted: #9db0d6;
+          --timer: #ff7a59;
+          --timer-soft: #33202a;
+          --watch: #2dd4bf;
+          --watch-soft: #12302f;
+          --wps: #fbbf24;
+          --wps-soft: #33290f;
+          --go: #22c55e;
+          --go-dark: #16a34a;
+          --danger: #f87171;
+          --chip: #1b2a4a;
+          --chip-active-bg: #f4f7ff;
+          --chip-active-text: #14213d;
+          --shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+          --track: #22335c;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #0c1425;
+        --bg-glow: #16264a;
+        --panel: #141f38;
+        --panel-2: #101a30;
+        --border: #26355c;
+        --text: #f4f7ff;
+        --muted: #9db0d6;
+        --timer: #ff7a59;
+        --timer-soft: #33202a;
+        --watch: #2dd4bf;
+        --watch-soft: #12302f;
+        --wps: #fbbf24;
+        --wps-soft: #33290f;
+        --go: #22c55e;
+        --go-dark: #16a34a;
+        --danger: #f87171;
+        --chip: #1b2a4a;
+        --chip-active-bg: #f4f7ff;
+        --chip-active-text: #14213d;
+        --shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+        --track: #22335c;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+        background:
+          radial-gradient(1100px 520px at 85% -10%, var(--bg-glow), transparent 65%),
+          var(--bg);
+        color: var(--text);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-tap-highlight-color: transparent;
+      }
+      button, input { font: inherit; color: inherit; }
+      button { cursor: pointer; touch-action: manipulation; }
+      button:focus-visible, input:focus-visible {
+        outline: 3px solid var(--watch);
+        outline-offset: 2px;
+      }
+
+      .app {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: clamp(10px, 1.8vmin, 22px);
+        display: flex;
+        flex-direction: column;
+        gap: clamp(10px, 1.6vmin, 18px);
+        min-height: 100dvh;
+      }
+      /* iPad / desktop landscape: everything on one screen, no scrolling */
+      @media (min-width: 768px) and (orientation: landscape) {
+        .app { height: 100dvh; min-height: 0; }
+        main.panels { flex: 1; min-height: 0; }
+      }
+
+      /* ---------- header ---------- */
+      header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        min-width: 0;
+      }
+      .brand h1 {
+        margin: 0;
+        font-size: clamp(19px, 2.6vmin, 27px);
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+      .brand .en {
+        font-family: "Baloo 2", sans-serif;
+        font-weight: 700;
+        font-size: clamp(12px, 1.7vmin, 15px);
+        letter-spacing: 0.22em;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .header-right {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .clock {
+        text-align: right;
+        line-height: 1.05;
+        margin-right: 4px;
+      }
+      .clock .time {
+        font-family: "Baloo 2", sans-serif;
+        font-weight: 700;
+        font-size: clamp(22px, 3.4vmin, 32px);
+        font-variant-numeric: tabular-nums;
+      }
+      .clock .date { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+      .icon-btn {
+        width: 46px;
+        height: 46px;
+        min-height: 46px;
+        border-radius: 14px;
+        border: 1.5px solid var(--border);
+        background: var(--panel);
+        display: grid;
+        place-items: center;
+        box-shadow: var(--shadow);
+      }
+      .icon-btn svg { width: 22px; height: 22px; }
+      .icon-btn[aria-pressed="false"] { color: var(--muted); }
+      .icon-btn .off-line { display: none; }
+      .icon-btn[aria-pressed="false"] .off-line { display: block; }
+
+      /* ---------- panels ---------- */
+      main.panels {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(10px, 1.6vmin, 18px);
+      }
+      .panel {
+        background: var(--panel);
+        border: 1.5px solid var(--border);
+        border-radius: 26px;
+        box-shadow: var(--shadow);
+        padding: clamp(14px, 2.2vmin, 26px);
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .panel-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .panel-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 800;
+        font-size: clamp(15px, 2.1vmin, 19px);
+        padding: 7px 14px;
+        border-radius: 999px;
+        white-space: nowrap;
+        flex: none;
+      }
+      .panel-tag svg { width: 20px; height: 20px; flex: none; }
+      .panel-tag .en {
+        font-family: "Baloo 2", sans-serif;
+        letter-spacing: 0.14em;
+        font-size: 0.82em;
+      }
+      .tag-timer { background: var(--timer-soft); color: var(--timer); }
+      .tag-watch { background: var(--watch-soft); color: var(--watch); }
+      .status {
+        margin-left: auto;
+        font-weight: 800;
+        font-size: 13.5px;
+        color: var(--muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+      }
+      .status .dot {
+        width: 10px; height: 10px; border-radius: 50%;
+        background: var(--muted);
+      }
+      .status.running { color: var(--go); }
+      .status.running .dot { background: var(--go); animation: pulse 1.2s ease-in-out infinite; }
+      .status.timeup { color: var(--danger); }
+      .status.timeup .dot { background: var(--danger); }
+      @keyframes pulse { 50% { opacity: 0.35; } }
+
+      .big-time {
+        font-family: "Baloo 2", sans-serif;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        line-height: 1;
+        font-size: clamp(72px, 13.5vw, 176px);
+        margin: auto 0;
+        padding: 6px 0 2px;
+        letter-spacing: 0.01em;
+      }
+      @media (min-width: 768px) and (orientation: landscape) {
+        .big-time { font-size: clamp(72px, min(13.5vw, 24vh), 176px); }
+      }
+      .big-time .tenths {
+        font-size: 0.42em;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      #timerTime { color: var(--timer); }
+      #watchTime { color: var(--watch); }
+      .panel.warn #timerTime { color: var(--danger); }
+      .panel.timeup { border-color: var(--danger); animation: flash 0.9s ease-in-out 6; }
+      .panel.timeup #timerTime { color: var(--danger); }
+      @keyframes flash {
+        50% { box-shadow: 0 0 0 6px var(--danger), var(--shadow); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .panel.timeup, .status.running .dot { animation: none; }
+      }
+
+      .progress {
+        height: 14px;
+        border-radius: 999px;
+        background: var(--track);
+        overflow: hidden;
+        margin: 8px 2px 14px;
+      }
+      .progress > div {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: var(--timer);
+        transition: width 0.12s linear;
+      }
+      .panel.warn .progress > div, .panel.timeup .progress > div { background: var(--danger); }
+
+      .presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+      }
+      .chip {
+        min-height: 46px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1.5px solid var(--border);
+        background: var(--chip);
+        font-family: "Baloo 2", sans-serif;
+        font-weight: 700;
+        font-size: 17px;
+        font-variant-numeric: tabular-nums;
+      }
+      .chip.active {
+        background: var(--chip-active-bg);
+        color: var(--chip-active-text);
+        border-color: var(--chip-active-bg);
+      }
+      .custom-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+      .custom-row label { font-weight: 800; color: var(--muted); font-size: 14.5px; }
+      .num-input {
+        width: 76px;
+        min-height: 48px;
+        text-align: center;
+        font-family: "Baloo 2", sans-serif;
+        font-weight: 700;
+        font-size: 21px;
+        font-variant-numeric: tabular-nums;
+        border: 1.5px solid var(--border);
+        border-radius: 14px;
+        background: var(--panel-2);
+        padding: 6px 4px;
+      }
+      .custom-row .unit { font-weight: 800; color: var(--muted); }
+      .set-btn {
+        min-height: 48px;
+        padding: 8px 20px;
+        border-radius: 14px;
+        border: none;
+        background: var(--timer);
+        color: #fff;
+        font-weight: 800;
+        font-size: 16px;
+      }
+
+      .watch-sub {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .elapsed-sec {
+        font-weight: 800;
+        color: var(--muted);
+        font-size: clamp(15px, 2vmin, 18px);
+        font-variant-numeric: tabular-nums;
+      }
+      .elapsed-sec b {
+        font-family: "Baloo 2", sans-serif;
+        color: var(--text);
+        font-size: 1.25em;
+      }
+      .lap-btn {
+        min-height: 48px;
+        padding: 8px 22px;
+        border-radius: 999px;
+        border: 2px solid var(--watch);
+        background: transparent;
+        color: var(--watch);
+        font-weight: 800;
+        font-size: 16.5px;
+      }
+      .lap-btn:disabled { opacity: 0.35; cursor: default; }
+      .laps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        justify-content: center;
+        min-height: 40px;
+        align-content: flex-start;
+      }
+      .laps .empty { color: var(--muted); font-weight: 700; font-size: 14px; padding-top: 9px; }
+      .lap-chip {
+        background: var(--watch-soft);
+        color: var(--watch);
+        border-radius: 999px;
+        padding: 7px 13px;
+        font-weight: 800;
+        font-size: 14.5px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .lap-chip .split { opacity: 0.75; font-weight: 700; }
+
+      /* ---------- bottom band ---------- */
+      .bottom {
+        display: grid;
+        grid-template-columns: minmax(300px, 5fr) 7fr;
+        gap: clamp(10px, 1.6vmin, 18px);
+      }
+      .controls {
+        background: var(--panel);
+        border: 1.5px solid var(--border);
+        border-radius: 26px;
+        box-shadow: var(--shadow);
+        padding: clamp(14px, 2.2vmin, 22px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 12px;
+      }
+      .controls .row { display: flex; gap: 12px; }
+      .start-btn {
+        flex: 1;
+        min-height: 76px;
+        border: none;
+        border-radius: 20px;
+        background: linear-gradient(180deg, var(--go), var(--go-dark));
+        color: #fff;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        box-shadow: 0 10px 24px rgba(22, 163, 74, 0.35);
+      }
+      .start-btn svg { width: 30px; height: 30px; flex: none; }
+      .start-btn .main-label {
+        font-family: "Baloo 2", sans-serif;
+        font-size: clamp(26px, 3.6vmin, 34px);
+        letter-spacing: 0.06em;
+        line-height: 1;
+      }
+      .start-btn .sub-label { font-size: 14px; font-weight: 800; opacity: 0.92; }
+      .start-btn.pause {
+        background: linear-gradient(180deg, #f59e0b, #d97706);
+        box-shadow: 0 10px 24px rgba(217, 119, 6, 0.35);
+      }
+      .reset-btn {
+        min-height: 76px;
+        padding: 8px 22px;
+        border-radius: 20px;
+        border: 2px solid var(--border);
+        background: var(--panel-2);
+        font-weight: 800;
+        font-size: 16.5px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+      }
+      .reset-btn svg { width: 24px; height: 24px; }
+      .controls .hint {
+        text-align: center;
+        color: var(--muted);
+        font-weight: 700;
+        font-size: 13.5px;
+        margin: 0;
+      }
+
+      .wps-panel {
+        background: var(--panel);
+        border: 1.5px solid var(--border);
+        border-radius: 26px;
+        box-shadow: var(--shadow);
+        padding: clamp(14px, 2.2vmin, 22px);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+      }
+      .wps-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .tag-wps { background: var(--wps-soft); color: var(--wps); }
+      .wps-formula { color: var(--muted); font-weight: 700; font-size: 14px; }
+      .wps-body {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: clamp(12px, 2.4vmin, 28px);
+        flex: 1;
+      }
+      .words-box { text-align: center; }
+      .words-box label {
+        display: block;
+        font-weight: 800;
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 6px;
+      }
+      .words-input-row { display: flex; align-items: stretch; gap: 7px; }
+      .step-btn {
+        width: 48px;
+        min-height: 58px;
+        border-radius: 14px;
+        border: 1.5px solid var(--border);
+        background: var(--chip);
+        font-family: "Baloo 2", sans-serif;
+        font-weight: 800;
+        font-size: 24px;
+        line-height: 1;
+      }
+      #wordsInput {
+        width: 118px;
+        min-height: 58px;
+        text-align: center;
+        font-family: "Baloo 2", sans-serif;
+        font-weight: 800;
+        font-size: 32px;
+        font-variant-numeric: tabular-nums;
+        border: 2px solid var(--wps);
+        border-radius: 14px;
+        background: var(--panel-2);
+        padding: 4px;
+      }
+      .word-presets {
+        display: flex;
+        gap: 6px;
+        justify-content: center;
+        margin-top: 8px;
+        flex-wrap: wrap;
+      }
+      .word-presets .chip { min-height: 40px; padding: 5px 13px; font-size: 15px; }
+      .wps-result { text-align: center; min-width: 0; }
+      .wps-result .value {
+        font-family: "Baloo 2", sans-serif;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(52px, 8.5vmin, 84px);
+        line-height: 1;
+        color: var(--wps);
+      }
+      .wps-result .unit {
+        font-family: "Baloo 2", sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .wps-result .detail {
+        color: var(--muted);
+        font-weight: 700;
+        font-size: 14px;
+        margin-top: 4px;
+        font-variant-numeric: tabular-nums;
+      }
+      .wpm-box {
+        text-align: center;
+        border-left: 1.5px dashed var(--border);
+        padding-left: clamp(12px, 2.4vmin, 28px);
+      }
+      .wpm-box .value {
+        font-family: "Baloo 2", sans-serif;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(38px, 6vmin, 58px);
+        line-height: 1;
+      }
+      .wpm-box .unit {
+        font-family: "Baloo 2", sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      /* ---------- fullscreen / focus mode ----------
+         iPad Safari and in-app webviews cannot fullscreen an element,
+         so the button also switches to this in-page full-viewport mode. */
+      body.focus-mode { overflow: hidden; }
+      body.focus-mode .app {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        max-width: none;
+        height: 100dvh;
+        min-height: 0;
+        padding: clamp(8px, 1.4vmin, 16px);
+        overflow-y: auto;
+        background:
+          radial-gradient(1100px 520px at 85% -10%, var(--bg-glow), transparent 65%),
+          var(--bg);
+      }
+      body.focus-mode .brand,
+      body.focus-mode .clock,
+      body.focus-mode .controls .hint { display: none; }
+      body.focus-mode header { justify-content: flex-end; }
+      body.focus-mode .icon-btn { width: 42px; height: 42px; min-height: 42px; }
+      @media (min-width: 768px) and (orientation: landscape) {
+        body.focus-mode .app { overflow: hidden; }
+        body.focus-mode main.panels { flex: 1; min-height: 0; }
+        body.focus-mode .big-time { font-size: clamp(88px, min(15.5vw, 27vh), 230px); }
+      }
+      @media (max-width: 820px) {
+        body.focus-mode .big-time { font-size: clamp(84px, 27vw, 160px); }
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translate(-50%, 16px);
+        z-index: 60;
+        max-width: min(92vw, 560px);
+        background: var(--chip-active-bg);
+        color: var(--chip-active-text);
+        font-weight: 800;
+        font-size: 14.5px;
+        text-align: center;
+        padding: 12px 20px;
+        border-radius: 999px;
+        box-shadow: var(--shadow);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+      @media (prefers-reduced-motion: reduce) {
+        .toast { transition: none; }
+      }
+
+      /* ---------- landscape fit (iPad 1180x820 incl. app chrome) ----------
+         The app is height-locked in landscape, so every block must be
+         sized from the viewport height: previously the big digits plus
+         a two-row preset wrap overflowed the timer panel and the
+         bottom cards painted over it, clipped at the screen edge. */
+      @media (min-width: 821px) and (orientation: landscape) {
+        .app {
+          height: calc(100dvh - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+          padding: 10px 14px;
+          gap: 10px;
+        }
+        header, .bottom { flex: none; }
+        main.panels {
+          flex: 1;
+          min-height: 0;
+          grid-template-rows: minmax(0, 1fr);
+          gap: 10px;
+        }
+        .brand h1 { font-size: 21px; }
+        .clock .time { font-size: 26px; }
+        .icon-btn { width: 40px; height: 40px; min-height: 40px; border-radius: 12px; }
+
+        .panel { padding: 12px 16px; min-height: 0; overflow: hidden; }
+        .panel-tag { font-size: 16px; padding: 5px 12px; }
+        .big-time {
+          font-size: clamp(60px, min(12vw, 20vh), 165px);
+          font-size: clamp(60px, min(12vw, 20dvh), 165px);
+          padding: 2px 0;
+        }
+        .progress { height: 10px; margin: 4px 2px 10px; }
+        /* one row of seven, always: wrapping to two rows was half the overflow */
+        .presets {
+          display: grid;
+          grid-template-columns: repeat(7, 1fr);
+          gap: 6px;
+        }
+        .presets .chip {
+          min-height: 40px;
+          padding: 6px 2px;
+          font-size: 15.5px;
+          white-space: nowrap;
+        }
+        .custom-row { margin-top: 8px; }
+        .num-input { width: 64px; min-height: 42px; font-size: 19px; }
+        .set-btn { min-height: 42px; padding: 6px 16px; }
+        .watch-sub { margin-bottom: 8px; }
+        .lap-btn { min-height: 42px; padding: 6px 20px; }
+        .laps { min-height: 34px; }
+        .laps .empty { padding-top: 6px; }
+
+        .bottom { gap: 10px; }
+        .controls, .wps-panel { padding: 12px 16px; gap: 8px; }
+        .start-btn, .reset-btn { min-height: 62px; }
+        .start-btn { gap: 8px; padding: 6px 10px; }
+        .start-btn svg { width: 26px; height: 26px; }
+        .start-btn .main-label { font-size: 28px; }
+        .start-btn .sub-label { font-size: 12px; white-space: nowrap; }
+        .reset-btn { padding: 6px 12px; }
+        .controls .hint { font-size: 12px; }
+
+        .wps-formula { font-size: 13px; white-space: nowrap; }
+        .words-box label { margin-bottom: 4px; }
+        .step-btn { width: 44px; min-height: 52px; }
+        #wordsInput { width: 104px; min-height: 52px; font-size: 29px; }
+        .word-presets { margin-top: 6px; }
+        .word-presets .chip { min-height: 36px; padding: 4px 12px; }
+        .wps-result .value {
+          font-size: clamp(44px, 8vh, 72px);
+          font-size: clamp(44px, 8dvh, 72px);
+        }
+        .wpm-box .value {
+          font-size: clamp(34px, 6vh, 54px);
+          font-size: clamp(34px, 6dvh, 54px);
+        }
+        .wps-result .unit, .wpm-box .unit, .wps-result .detail { white-space: nowrap; }
+
+        /* fullscreen keeps bigger digits, still height-derived */
+        body.focus-mode .app { padding: 10px 14px; }
+        body.focus-mode .big-time {
+          font-size: clamp(72px, min(13vw, 23vh), 190px);
+          font-size: clamp(72px, min(13vw, 23dvh), 190px);
+        }
+      }
+      /* shorter landscape viewports (app chrome eats into the 820px) */
+      @media (min-width: 821px) and (orientation: landscape) and (max-height: 700px) {
+        .big-time {
+          font-size: clamp(54px, min(10vw, 17vh), 130px);
+          font-size: clamp(54px, min(10vw, 17dvh), 130px);
+        }
+        body.focus-mode .big-time {
+          font-size: clamp(64px, min(11.5vw, 20vh), 160px);
+          font-size: clamp(64px, min(11.5vw, 20dvh), 160px);
+        }
+        .start-btn, .reset-btn { min-height: 56px; }
+        .step-btn, #wordsInput { min-height: 48px; }
+        .wps-result .value {
+          font-size: clamp(40px, 7vh, 64px);
+          font-size: clamp(40px, 7dvh, 64px);
+        }
+      }
+
+      /* ---------- portrait / phone ---------- */
+      @media (max-width: 820px) {
+        main.panels { grid-template-columns: 1fr; }
+        .bottom { grid-template-columns: 1fr; }
+        .big-time { font-size: clamp(76px, 24vw, 140px); }
+        .brand .en { display: none; }
+      }
+      @media (max-width: 560px) {
+        .brand h1 { font-size: 18px; }
+        .panel-tag .en { display: none; }
+        .status-note { display: none; }
+        .wps-body { grid-template-columns: 1fr 1fr; }
+        .words-box { grid-column: 1 / -1; }
+        .words-input-row { justify-content: center; }
+        .clock .date { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <div class="brand">
+          <h1>英語授業ダッシュボード</h1>
+          <span class="en">ENGLISH CLASS</span>
+        </div>
+        <div class="header-right">
+          <div class="clock" aria-label="現在時刻">
+            <div class="time" id="clockTime">--:--:--</div>
+            <div class="date" id="clockDate"></div>
+          </div>
+          <button class="icon-btn" id="soundBtn" aria-pressed="true" aria-label="終了音のオン・オフ" title="終了音">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"></path>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+              <path d="M18.4 5.6a9 9 0 0 1 0 12.8"></path>
+              <line class="off-line" x1="3" y1="3" x2="21" y2="21" stroke="var(--danger)"></line>
+            </svg>
+          </button>
+          <button class="icon-btn" id="themeBtn" aria-label="明るい画面・暗い画面の切り替え" title="画面の明暗">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2"></circle>
+              <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"></path>
+            </svg>
+          </button>
+          <button class="icon-btn" id="fullBtn" aria-pressed="false" aria-label="全画面表示" title="全画面">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="panels">
+        <!-- Timer -->
+        <section class="panel" id="timerPanel" aria-label="タイマー">
+          <div class="panel-head">
+            <span class="panel-tag tag-timer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+                <path d="M10 2.5h4"></path>
+                <circle cx="12" cy="13.5" r="8"></circle>
+                <path d="M12 9.5v4l2.8 1.8"></path>
+              </svg>
+              タイマー <span class="en">TIMER</span>
+            </span>
+            <span class="status" id="statusPill"><span class="dot"></span><span id="statusText">準備OK</span></span>
+          </div>
+
+          <div class="big-time" id="timerTime">1:00</div>
+
+          <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
+
+          <div class="presets" id="presets" role="group" aria-label="タイマー時間のプリセット">
+            <button class="chip" data-sec="30">0:30</button>
+            <button class="chip active" data-sec="60">1:00</button>
+            <button class="chip" data-sec="90">1:30</button>
+            <button class="chip" data-sec="120">2:00</button>
+            <button class="chip" data-sec="180">3:00</button>
+            <button class="chip" data-sec="300">5:00</button>
+            <button class="chip" data-sec="600">10:00</button>
+          </div>
+
+          <div class="custom-row">
+            <label for="customMin">自由設定</label>
+            <input class="num-input" id="customMin" type="number" inputmode="numeric" min="0" max="99" value="1" aria-label="分" />
+            <span class="unit">分</span>
+            <input class="num-input" id="customSec" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="秒" />
+            <span class="unit">秒</span>
+            <button class="set-btn" id="customSet">セット</button>
+          </div>
+        </section>
+
+        <!-- Stopwatch -->
+        <section class="panel" aria-label="ストップウォッチ">
+          <div class="panel-head">
+            <span class="panel-tag tag-watch">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+                <path d="M9.5 2.5h5M12 2.5v3"></path>
+                <circle cx="12" cy="14" r="7.5"></circle>
+                <path d="M12 10.5V14l2.4 1.6"></path>
+              </svg>
+              ストップウォッチ <span class="en">STOPWATCH</span>
+            </span>
+            <span class="status status-note"><span>タイマーと同時にスタート</span></span>
+          </div>
+
+          <div class="big-time" id="watchTime">0:00<span class="tenths">.0</span></div>
+
+          <div class="watch-sub">
+            <span class="elapsed-sec">経過 <b id="elapsedSec">0.0</b> 秒</span>
+            <button class="lap-btn" id="lapBtn" disabled>ラップ</button>
+          </div>
+
+          <div class="laps" id="laps">
+            <span class="empty">ラップを押すと、ここに記録されます</span>
+          </div>
+        </section>
+      </main>
+
+      <div class="bottom">
+        <!-- Controls -->
+        <section class="controls" aria-label="操作">
+          <div class="row">
+            <button class="start-btn" id="startBtn">
+              <span id="startIcon"></span>
+              <span>
+                <span class="main-label" id="startMain">START</span><br />
+                <span class="sub-label" id="startSub">タイマー＆ストップウォッチ同時スタート</span>
+              </span>
+            </button>
+            <button class="reset-btn" id="resetBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.5 8.5A9 9 0 1 1 3 13.5"></path>
+                <path d="M3 3.8v5h5"></path>
+              </svg>
+              リセット
+            </button>
+          </div>
+          <p class="hint">スペースキー：開始／一時停止　・　Lキー：ラップ　・　Rキー：リセット　・　Fキー：全画面</p>
+        </section>
+
+        <!-- WPS -->
+        <section class="wps-panel" aria-label="WPS計測">
+          <div class="wps-head">
+            <span class="panel-tag tag-wps">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 19a9 9 0 1 1 16 0"></path>
+                <path d="M12 15 16.5 8"></path>
+                <circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"></circle>
+              </svg>
+              WPS 計測
+            </span>
+            <span class="wps-formula">単語数 ÷ 経過秒数（ストップウォッチ）で自動計算</span>
+          </div>
+
+          <div class="wps-body">
+            <div class="words-box">
+              <label for="wordsInput">読んだ単語数（words）</label>
+              <div class="words-input-row">
+                <button class="step-btn" id="wordsMinus" aria-label="単語数を10減らす">−</button>
+                <input id="wordsInput" type="number" inputmode="numeric" min="0" max="99999" placeholder="0" />
+                <button class="step-btn" id="wordsPlus" aria-label="単語数を10増やす">＋</button>
+              </div>
+              <div class="word-presets" role="group" aria-label="単語数プリセット">
+                <button class="chip" data-words="50">50語</button>
+                <button class="chip" data-words="100">100語</button>
+                <button class="chip" data-words="150">150語</button>
+                <button class="chip" data-words="200">200語</button>
+              </div>
+            </div>
+
+            <div class="wps-result">
+              <div class="value" id="wpsValue">--</div>
+              <div class="unit">WPS（words / sec）</div>
+              <div class="detail" id="wpsDetail">単語数を入れてスタート</div>
+            </div>
+
+            <div class="wpm-box">
+              <div class="value" id="wpmValue">--</div>
+              <div class="unit">WPM（words / min）</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var $ = function (id) { return document.getElementById(id); };
+
+        var timerPanel = $("timerPanel");
+        var timerTime = $("timerTime");
+        var watchTime = $("watchTime");
+        var elapsedSecEl = $("elapsedSec");
+        var progressBar = $("progressBar");
+        var statusPill = $("statusPill");
+        var statusText = $("statusText");
+        var startBtn = $("startBtn");
+        var startIcon = $("startIcon");
+        var startMain = $("startMain");
+        var startSub = $("startSub");
+        var resetBtn = $("resetBtn");
+        var lapBtn = $("lapBtn");
+        var lapsEl = $("laps");
+        var wordsInput = $("wordsInput");
+        var wpsValue = $("wpsValue");
+        var wpmValue = $("wpmValue");
+        var wpsDetail = $("wpsDetail");
+
+        var ICON_PLAY =
+          '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15c0 .8.9 1.3 1.6.9l11-7.5c.6-.4.6-1.4 0-1.8l-11-7.5C7.9 3.2 7 3.7 7 4.5z"/></svg>';
+        var ICON_PAUSE =
+          '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5.5" y="4.5" width="4.6" height="15" rx="1.4"/><rect x="13.9" y="4.5" width="4.6" height="15" rx="1.4"/></svg>';
+
+        var durationMs = 60000;
+        var elapsedBase = 0;      // ms accumulated while paused
+        var startStamp = null;    // performance.now() at last start
+        var running = false;
+        var beeped = false;
+        var laps = [];
+        var soundOn = true;
+        var audioCtx = null;
+        var wakeLock = null;
+        var rafId = null;
+
+        function elapsedMs() {
+          return elapsedBase + (running && startStamp !== null ? performance.now() - startStamp : 0);
+        }
+
+        function fmtClock(totalSec) {
+          totalSec = Math.max(0, Math.floor(totalSec));
+          var m = Math.floor(totalSec / 60);
+          var s = totalSec % 60;
+          return m + ":" + (s < 10 ? "0" : "") + s;
+        }
+
+        function render() {
+          var elapsed = elapsedMs();
+          var remaining = durationMs - elapsed;
+
+          // Timer (ceil so 1:00 shows for the first second)
+          if (remaining > 0) {
+            timerTime.textContent = fmtClock(Math.ceil(remaining / 1000));
+          } else if (elapsed > 0) {
+            timerTime.textContent = "+" + fmtClock(Math.floor(-remaining / 1000));
+          } else {
+            timerTime.textContent = fmtClock(durationMs / 1000);
+          }
+
+          // Stopwatch
+          var totalTenths = Math.floor(elapsed / 100);
+          var tenths = totalTenths % 10;
+          watchTime.innerHTML =
+            fmtClock(Math.floor(elapsed / 1000)) +
+            '<span class="tenths">.' + tenths + "</span>";
+          elapsedSecEl.textContent = (elapsed / 1000).toFixed(1);
+
+          // Progress + warning states
+          var ratio = durationMs > 0 ? Math.min(1, elapsed / durationMs) : 0;
+          progressBar.style.width = (ratio * 100).toFixed(1) + "%";
+          var timeUp = elapsed > 0 && remaining <= 0;
+          timerPanel.classList.toggle("timeup", timeUp);
+          timerPanel.classList.toggle(
+            "warn",
+            running && remaining > 0 && remaining <= 10000
+          );
+
+          // Status pill
+          statusPill.className =
+            "status" + (timeUp ? " timeup" : running ? " running" : "");
+          statusText.textContent = timeUp
+            ? "TIME UP! 終了"
+            : running
+              ? "計測中"
+              : elapsed > 0
+                ? "一時停止中"
+                : "準備OK";
+
+          lapBtn.disabled = elapsed <= 0;
+
+          renderWps(elapsed);
+        }
+
+        function renderWps(elapsed) {
+          var words = parseInt(wordsInput.value, 10);
+          var sec = elapsed / 1000;
+          if (!isNaN(words) && words > 0 && sec >= 1) {
+            wpsValue.textContent = (words / sec).toFixed(2);
+            wpmValue.textContent = Math.round(words / (sec / 60));
+            wpsDetail.textContent = words + "語 ÷ " + sec.toFixed(1) + "秒";
+          } else {
+            wpsValue.textContent = "--";
+            wpmValue.textContent = "--";
+            wpsDetail.textContent =
+              !isNaN(words) && words > 0
+                ? words + "語 ・ スタートすると計算されます"
+                : "単語数を入れてスタート";
+          }
+        }
+
+        function loop() {
+          render();
+          var remaining = durationMs - elapsedMs();
+          if (running && remaining <= 0 && !beeped) {
+            beeped = true;
+            finishSignal();
+          }
+          if (running) rafId = requestAnimationFrame(loop);
+        }
+
+        function ensureAudio() {
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        }
+
+        function finishSignal() {
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+          if (!soundOn) return;
+          ensureAudio();
+          if (!audioCtx) return;
+          var t0 = audioCtx.currentTime;
+          [0, 0.28, 0.56].forEach(function (offset) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = 880;
+            gain.gain.setValueAtTime(0.0001, t0 + offset);
+            gain.gain.exponentialRampToValueAtTime(0.35, t0 + offset + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + offset + 0.24);
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start(t0 + offset);
+            osc.stop(t0 + offset + 0.26);
+          });
+        }
+
+        function requestWakeLock() {
+          if (!("wakeLock" in navigator)) return;
+          navigator.wakeLock
+            .request("screen")
+            .then(function (lock) { wakeLock = lock; })
+            .catch(function () { /* not critical */ });
+        }
+        function releaseWakeLock() {
+          if (wakeLock) {
+            wakeLock.release().catch(function () {});
+            wakeLock = null;
+          }
+        }
+
+        function updateStartBtn() {
+          if (running) {
+            startIcon.innerHTML = ICON_PAUSE;
+            startMain.textContent = "PAUSE";
+            startSub.textContent = "一時停止（両方止まります）";
+            startBtn.classList.add("pause");
+          } else if (elapsedMs() > 0) {
+            startIcon.innerHTML = ICON_PLAY;
+            startMain.textContent = "RESUME";
+            startSub.textContent = "つづきから再開";
+            startBtn.classList.remove("pause");
+          } else {
+            startIcon.innerHTML = ICON_PLAY;
+            startMain.textContent = "START";
+            startSub.textContent = "タイマー＆ストップウォッチ同時スタート";
+            startBtn.classList.remove("pause");
+          }
+        }
+
+        function toggleStart() {
+          ensureAudio();
+          if (running) {
+            elapsedBase = elapsedMs();
+            running = false;
+            startStamp = null;
+            if (rafId) cancelAnimationFrame(rafId);
+            releaseWakeLock();
+          } else {
+            startStamp = performance.now();
+            running = true;
+            requestWakeLock();
+            rafId = requestAnimationFrame(loop);
+          }
+          updateStartBtn();
+          render();
+        }
+
+        function resetAll() {
+          running = false;
+          startStamp = null;
+          elapsedBase = 0;
+          beeped = false;
+          laps = [];
+          if (rafId) cancelAnimationFrame(rafId);
+          releaseWakeLock();
+          renderLaps();
+          updateStartBtn();
+          render();
+        }
+
+        function setDuration(sec) {
+          durationMs = Math.max(1000, Math.min(99 * 60 * 1000, sec * 1000));
+          resetAll();
+        }
+
+        function renderLaps() {
+          if (!laps.length) {
+            lapsEl.innerHTML =
+              '<span class="empty">ラップを押すと、ここに記録されます</span>';
+            return;
+          }
+          var html = "";
+          var shown = laps.slice(-6);
+          var firstIndex = laps.length - shown.length;
+          shown.forEach(function (lapMs, i) {
+            var idx = firstIndex + i;
+            var prev = idx > 0 ? laps[idx - 1] : 0;
+            var split = ((lapMs - prev) / 1000).toFixed(1);
+            html +=
+              '<span class="lap-chip">Lap ' + (idx + 1) + " " +
+              fmtClock(lapMs / 1000) + "." + Math.floor(lapMs / 100) % 10 +
+              ' <span class="split">(+' + split + "秒)</span></span>";
+          });
+          lapsEl.innerHTML = html;
+        }
+
+        function addLap() {
+          var elapsed = elapsedMs();
+          if (elapsed <= 0) return;
+          laps.push(elapsed);
+          renderLaps();
+        }
+
+        /* ---------- events ---------- */
+        startBtn.addEventListener("click", function () {
+          toggleStart();
+          startBtn.blur();
+        });
+        resetBtn.addEventListener("click", function () {
+          resetAll();
+          resetBtn.blur();
+        });
+        lapBtn.addEventListener("click", function () {
+          addLap();
+          lapBtn.blur();
+        });
+
+        var presetBtns = document.querySelectorAll("#presets .chip");
+        presetBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            presetBtns.forEach(function (b) { b.classList.remove("active"); });
+            btn.classList.add("active");
+            setDuration(parseInt(btn.dataset.sec, 10));
+            btn.blur();
+          });
+        });
+
+        $("customSet").addEventListener("click", function () {
+          var min = parseInt($("customMin").value, 10) || 0;
+          var sec = parseInt($("customSec").value, 10) || 0;
+          sec = Math.max(0, Math.min(59, sec));
+          min = Math.max(0, Math.min(99, min));
+          if (min * 60 + sec < 1) sec = 1;
+          presetBtns.forEach(function (b) { b.classList.remove("active"); });
+          setDuration(min * 60 + sec);
+          this.blur();
+        });
+
+        wordsInput.addEventListener("input", function () { render(); });
+        function stepWords(delta) {
+          var v = parseInt(wordsInput.value, 10);
+          if (isNaN(v)) v = 0;
+          v = Math.max(0, Math.min(99999, v + delta));
+          wordsInput.value = v > 0 ? v : "";
+          render();
+        }
+        $("wordsMinus").addEventListener("click", function () { stepWords(-10); this.blur(); });
+        $("wordsPlus").addEventListener("click", function () { stepWords(10); this.blur(); });
+        document.querySelectorAll("[data-words]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            wordsInput.value = btn.dataset.words;
+            render();
+            btn.blur();
+          });
+        });
+
+        var soundBtn = $("soundBtn");
+        soundBtn.addEventListener("click", function () {
+          soundOn = !soundOn;
+          soundBtn.setAttribute("aria-pressed", String(soundOn));
+          if (soundOn) ensureAudio();
+          soundBtn.blur();
+        });
+
+        $("themeBtn").addEventListener("click", function () {
+          var root = document.documentElement;
+          var current = root.getAttribute("data-theme");
+          var systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var effective = current || (systemDark ? "dark" : "light");
+          root.setAttribute("data-theme", effective === "dark" ? "light" : "dark");
+          this.blur();
+        });
+
+        /* Fullscreen: try the native API (desktop browsers), and always
+           switch to the in-page full-viewport mode as well, because
+           iPad Safari / in-app webviews reject element fullscreen and
+           the old handler failed silently there. */
+        var fullBtn = $("fullBtn");
+        var toast = $("toast");
+        var toastTimer = null;
+        var focusMode = false;
+        var nativeFull = false;
+        var ICON_EXPAND =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+        var ICON_SHRINK =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+
+        function showToast(msg) {
+          toast.textContent = msg;
+          toast.classList.add("show");
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            toast.classList.remove("show");
+          }, 3600);
+        }
+
+        function setFocusMode(on) {
+          focusMode = on;
+          document.body.classList.toggle("focus-mode", on);
+          fullBtn.setAttribute("aria-pressed", String(on));
+          fullBtn.setAttribute("aria-label", on ? "全画面表示を終了" : "全画面表示");
+          fullBtn.title = on ? "全画面を終了" : "全画面";
+          fullBtn.innerHTML = on ? ICON_SHRINK : ICON_EXPAND;
+        }
+
+        function nativeFullscreenElement() {
+          return document.fullscreenElement || document.webkitFullscreenElement || null;
+        }
+
+        function toggleFullscreen() {
+          if (focusMode || nativeFullscreenElement()) {
+            setFocusMode(false);
+            nativeFull = false;
+            try {
+              if (document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen();
+              } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+              }
+            } catch (e) { /* already out */ }
+            return;
+          }
+          setFocusMode(true);
+          var el = document.documentElement;
+          var req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (!req) {
+            showToast("画面いっぱいに表示中です。もう一度押すと戻ります");
+            return;
+          }
+          try {
+            var p = req.call(el);
+            if (p && p.catch) {
+              p.catch(function () {
+                showToast("画面いっぱいに表示中です。もう一度押すと戻ります");
+              });
+            }
+          } catch (e) {
+            showToast("画面いっぱいに表示中です。もう一度押すと戻ります");
+          }
+        }
+
+        fullBtn.addEventListener("click", function () {
+          toggleFullscreen();
+          fullBtn.blur();
+        });
+
+        function onFullscreenChange() {
+          if (nativeFullscreenElement()) {
+            nativeFull = true;
+            if (!focusMode) setFocusMode(true);
+          } else if (nativeFull) {
+            // Left native fullscreen via Esc / browser UI: drop focus mode too.
+            nativeFull = false;
+            setFocusMode(false);
+          }
+        }
+        document.addEventListener("fullscreenchange", onFullscreenChange);
+        document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+
+        document.addEventListener("keydown", function (e) {
+          var tag = (e.target && e.target.tagName) || "";
+          if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+          if (e.code === "Space") {
+            e.preventDefault();
+            toggleStart();
+          } else if (e.code === "KeyL") {
+            addLap();
+          } else if (e.code === "KeyR") {
+            resetAll();
+          } else if (e.code === "KeyF") {
+            toggleFullscreen();
+          } else if (e.code === "Escape" && focusMode && !nativeFullscreenElement()) {
+            setFocusMode(false);
+          }
+        });
+
+        /* ---------- clock ---------- */
+        function tickClock() {
+          var now = new Date();
+          var p = function (n) { return (n < 10 ? "0" : "") + n; };
+          $("clockTime").textContent =
+            p(now.getHours()) + ":" + p(now.getMinutes()) + ":" + p(now.getSeconds());
+          var days = ["日", "月", "火", "水", "木", "金", "土"];
+          $("clockDate").textContent =
+            now.getMonth() + 1 + "月" + now.getDate() + "日（" + days[now.getDay()] + "）";
+        }
+        tickClock();
+        setInterval(tickClock, 1000);
+
+        updateStartBtn();
+        render();
+      })();
+    </script>
+  </body>
+</html>
