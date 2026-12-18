@@ -54,6 +54,7 @@
   @keyframes pop{to{transform:translateY(-64px) scale(1.25);opacity:0}}
   #hiddenInput{position:absolute;opacity:0;pointer-events:none}
   @media(max-width:640px){.hud{grid-template-columns:repeat(2,1fr)}.plate{width:118px;margin-left:-59px}.sushi{font-size:46px}}
+  @media (prefers-reduced-motion:reduce){.belt,.sushi,.letters .cursor,.shake,.pop{animation:none}.plate.done,button{transition:none}}
 </style>
 </head>
 <body>
@@ -146,6 +147,7 @@ var SETS = {"基本セット": null};
     sel.addEventListener("change",function(){ if(SETS[sel.value]) WORDS=SETS[sel.value]; });
   }).catch(function(){});
 })();
+var REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var SUSHI = ["🍣","🍙","🍤","🍥","🥟","🍡"];
 var MODES = {easy:{time:60,speed:26,show:true}, normal:{time:60,speed:38,show:true}, hard:{time:60,speed:52,show:false}};
 var mode = "easy";
@@ -193,13 +195,14 @@ function renderPrompt(){
 function popScore(x, text){
   var el=document.createElement("div"); el.className="pop"; el.textContent=text;
   el.style.left=x+"px"; el.style.bottom="150px"; $("beltWrap").appendChild(el);
-  if(window.anime) anime({targets:el,scale:[.6,1.25,1],duration:420,easing:"easeOutElastic(1,.55)"});
+  if(window.anime && !REDUCED_MOTION) anime({targets:el,scale:[.6,1.25,1],duration:420,easing:"easeOutElastic(1,.55)"});
   setTimeout(function(){el.remove()},820);
 }
 function eatCurrent(){
   var p=queue.shift(); if(!p) return;
   p.state="done";
-  if(window.anime){
+  if(window.anime && !REDUCED_MOTION){
+    anime.remove(p.el);
     anime({targets:p.el,translateY:-70,scale:1.35,rotate:anime.random(-14,14),opacity:0,duration:520,easing:"easeOutElastic(1,.6)"});
     for(var i=0;i<14;i++){
       var pt=document.createElement("div"); pt.className="particle";
@@ -310,5 +313,6 @@ document.addEventListener("keydown",function(e){
 $("beltWrap").addEventListener("click",function(){$("hiddenInput").focus()});
 $("answerBox").addEventListener("click",function(){$("hiddenInput").focus()});
 </script>
+<script src="../assets/site-motion.js"></script>
 </body>
 </html>
