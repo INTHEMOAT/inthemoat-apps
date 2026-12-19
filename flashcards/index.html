@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>フラッシュカード（ペア活動） | 英語学習サイト</title>
+<title>フラッシュカード（復習・ペア活動） | 英語学習サイト</title>
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" type="image/png" href="../icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -74,6 +74,30 @@
     .controls button{padding:8px 4px}
     .seg button{padding:5px 10px;font-size:13px}
   }
+
+  .modebar{display:flex;gap:8px;flex:none}
+  .modebar .seg{flex:1;justify-content:center}
+  .panel{background:var(--panel);border:1.5px solid var(--border);border-radius:20px;padding:14px;box-shadow:var(--shadow);flex:none}
+  .panel h2{margin:0 0 10px;font-size:18px;color:var(--navy)}
+  .formrow{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+  .field{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:var(--muted)}
+  .field select,.field input{font:inherit;font-weight:900;font-size:17px;color:var(--text);background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:10px;min-width:76px}
+  .field input{width:110px;text-align:center;letter-spacing:.3em}
+  .panel .go{border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:900;font-size:16px;background:var(--teal);color:#fff;cursor:pointer}
+  .msg{font-weight:800;color:var(--coral);min-height:1.4em;margin-top:8px;font-size:14px}
+  .solostats{display:flex;gap:14px;flex-wrap:wrap;font-weight:900;font-size:16px;align-items:center}
+  .solostats .sync{margin-left:auto;font-size:12px;color:var(--muted)}
+  .gradeRow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:none}
+  .gradeRow button{border:0;border-radius:16px;padding:14px 4px;font:inherit;font-weight:900;font-size:clamp(15px,4vw,20px);cursor:pointer;color:#fff;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+  .gradeRow button:active{transform:scale(.95)}
+  .gradeRow button:disabled{opacity:.35;cursor:default}
+  .gradeRow small{display:block;font-size:12px;font-weight:800;opacity:.9;margin-top:2px}
+  .g-again{background:var(--coral)} .g-hard{background:#e08a2e} .g-good{background:var(--teal)} .g-easy{background:#2e6fe4}
+  .teacherList{flex:1;min-height:0;overflow:auto;background:var(--panel);border:1.5px solid var(--border);border-radius:20px;padding:10px 14px;box-shadow:var(--shadow)}
+  .teacherList table{width:100%;border-collapse:collapse;font-weight:800;font-size:15px}
+  .teacherList th,.teacherList td{padding:8px 6px;border-bottom:1px solid var(--border);text-align:center}
+  .teacherList th{color:var(--muted);font-size:12px}
+  .linkbtn{border:0;background:transparent;color:var(--teal);font:inherit;font-weight:900;cursor:pointer;padding:6px}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -83,10 +107,54 @@
     <a class="back" href="../">← トップ</a>
     <div class="titlebox">
       <div class="kicker">SUNSHINE 3 · PROGRAM 7 · 70語</div>
-      <h1>フラッシュカード（ペア活動）</h1>
+      <h1>フラッシュカード</h1>
     </div>
     <div class="timerbox"><div class="t" id="timer">--:--</div><div class="tl">TIME</div></div>
   </header>
+
+  <div class="modebar">
+    <div class="seg" id="modeSeg" role="group" aria-label="モード">
+      <button data-mode="solo" class="on">ひとりで復習</button>
+      <button data-mode="pair">ペア活動</button>
+      <button data-mode="teacher">先生用集計</button>
+    </div>
+  </div>
+
+  <div class="panel" id="loginPanel">
+    <h2>ログイン（出席番号＋PIN）</h2>
+    <div class="formrow">
+      <label class="field">学年<select id="selGrade"><option>1</option><option>2</option><option selected>3</option></select></label>
+      <label class="field">組<select id="selClass"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <label class="field">出席番号<select id="selNum"></select></label>
+      <label class="field">PIN（4桁）<input id="pin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"></label>
+      <button class="go" id="btnLogin">ログイン</button>
+    </div>
+    <div class="msg" id="loginMsg">初めての人は、PINを決めてログインすると登録されます。名前は保存されません。</div>
+  </div>
+
+  <div class="panel hidden" id="soloPanel">
+    <div class="solostats">
+      <span id="who"></span>
+      <span>今日の復習 <b id="dueCount">0</b> 枚</span>
+      <span>新規 <b id="newCount">0</b> 枚</span>
+      <label class="field" style="flex-direction:row;align-items:center">新規上限
+        <select id="newLimit" style="min-width:64px;padding:6px"><option>5</option><option selected>10</option><option>15</option><option>20</option></select>
+      </label>
+      <button class="linkbtn" id="btnLogout">ログアウト</button>
+      <span class="sync" id="syncState"></span>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="teacherPanel">
+    <h2>先生用集計（番号のみ・名前なし）</h2>
+    <div class="formrow">
+      <label class="field">学年<select id="tGrade"><option>1</option><option>2</option><option selected>3</option></select></label>
+      <label class="field">組<select id="tClass"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <button class="go" id="btnTeacher">集計する</button>
+    </div>
+    <div class="msg" id="teacherMsg"></div>
+  </div>
+  <div class="teacherList hidden" id="teacherList"></div>
 
   <div class="settings" id="settings">
     <div class="seg" id="dirSeg" role="group" aria-label="出題方向">
@@ -119,6 +187,12 @@
   <div class="row" id="judgeRow">
     <button class="btn-ng" id="btnNg" disabled>× まだ</button>
     <button class="btn-ok" id="btnOk" disabled>○ できた</button>
+  </div>
+  <div class="gradeRow hidden" id="gradeRow">
+    <button class="g-again" data-q="again" disabled>もう一度<small></small></button>
+    <button class="g-hard" data-q="hard" disabled>難しい<small></small></button>
+    <button class="g-good" data-q="good" disabled>できた<small></small></button>
+    <button class="g-easy" data-q="easy" disabled>簡単<small></small></button>
   </div>
   <div class="row hidden" id="startRow">
     <button class="btn-main" id="btnStart">スタート</button>
@@ -313,6 +387,272 @@ document.addEventListener("keydown", e => {
   if(e.key === "Escape" && (state === "playing" || state === "paused")) $("btnPause").click();
 });
 render();
+
+/* ===== ひとりで復習（Anki式 SM-2）＋先生用集計 ===== */
+const SB_URL = "https://synjoalefshehjlyxylx.supabase.co";
+const SB_KEY = "sb_publishable_1FYbeJHemduakQipLp1f8w_iJ0nBpce";
+let mode = "solo";
+let me = null;               // {id, class_label, student_number}
+let progress = {};           // word -> row
+let queue = [];              // [{card, row|null, isNew}]
+let soloRevealed = false, soloDone = 0;
+
+const numSel = $("selNum");
+for(let i = 1; i <= 45; i++){ const o = document.createElement("option"); o.textContent = i; numSel.appendChild(o); }
+
+function todayStr(d){ d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function addDays(n){ const d = new Date(); d.setDate(d.getDate() + n); return todayStr(d); }
+
+async function sha256(text){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
+}
+async function sb(path, opts){
+  opts = opts || {};
+  const res = await fetch(SB_URL + "/rest/v1/" + path, {
+    method: opts.method || "GET",
+    headers: Object.assign({
+      "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY,
+      "Content-Type": "application/json"
+    }, opts.headers || {}),
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  if(!res.ok) throw new Error("HTTP " + res.status);
+  const t = await res.text();
+  return t ? JSON.parse(t) : null;
+}
+
+/* SM-2（Anki式の ease 調整） */
+function sm2(row, q){
+  let ef = row ? Number(row.ease_factor) : 2.5;
+  let reps = row ? row.repetitions : 0;
+  let lapses = row ? row.lapses : 0;
+  const prev = row ? Number(row.interval_days) : 0;
+  let interval;
+  if(q === "again"){
+    ef -= 0.20; lapses += 1; reps = 0; interval = 1;
+  }else if(q === "hard"){
+    ef -= 0.15;
+    interval = reps === 0 ? 1 : reps === 1 ? 3 : Math.max(1, Math.round(prev * 1.2));
+    reps += 1;
+  }else if(q === "good"){
+    interval = reps === 0 ? 1 : reps === 1 ? 6 : Math.round(prev * ef);
+    reps += 1;
+  }else{ // easy
+    ef += 0.15;
+    interval = reps === 0 ? 4 : reps === 1 ? 8 : Math.round(prev * ef * 1.3);
+    reps += 1;
+  }
+  ef = Math.max(1.3, Math.round(ef * 100) / 100);
+  interval = Math.max(1, interval);
+  return {ease_factor: ef, interval_days: interval, repetitions: reps, lapses: lapses,
+          due_date: addDays(interval), last_reviewed_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()};
+}
+function intervalLabel(row, q){
+  const r = sm2(row, q);
+  return q === "again" ? "今日もう一度" : r.interval_days + "日後";
+}
+
+function pendingKey(){ return "fc_pending_" + (me ? me.id : "none"); }
+function loadPending(){ try{ return JSON.parse(localStorage.getItem(pendingKey()) || "[]"); }catch(e){ return []; } }
+function savePending(list){ localStorage.setItem(pendingKey(), JSON.stringify(list)); }
+function setSync(text){ $("syncState").textContent = text; }
+
+async function upsertProgress(row){
+  await sb("flashcard_progress?on_conflict=user_id,word", {
+    method: "POST", body: [row],
+    headers: {"Prefer": "resolution=merge-duplicates,return=minimal"}
+  });
+}
+async function syncPending(){
+  const list = loadPending();
+  if(!list.length){ setSync("同期済み"); return; }
+  setSync("未同期 " + list.length + " 件を送信中…");
+  const rest = [];
+  for(const row of list){ try{ await upsertProgress(row); }catch(e){ rest.push(row); } }
+  savePending(rest);
+  setSync(rest.length ? "未同期 " + rest.length + " 件（端末に保存中）" : "同期済み");
+}
+
+function buildQueue(){
+  const today = todayStr();
+  const due = [], fresh = [];
+  for(const c of WORDS){
+    const row = progress[c.word];
+    if(!row) fresh.push({card: c, row: null, isNew: true});
+    else if(row.due_date && row.due_date <= today) due.push({card: c, row: row, isNew: false});
+  }
+  due.sort((a,b) => (a.row.due_date < b.row.due_date ? -1 : 1));
+  const limit = Number($("newLimit").value);
+  queue = due.concat(shuffled(fresh).slice(0, limit));
+  soloDone = 0; soloRevealed = false;
+  $("dueCount").textContent = due.length;
+  $("newCount").textContent = Math.min(limit, fresh.length);
+  renderSolo();
+}
+function renderSolo(){
+  const item = queue[0];
+  document.querySelectorAll("#gradeRow button").forEach(b => {
+    b.disabled = !item || !soloRevealed;
+    if(item) b.querySelector("small").textContent = intervalLabel(item.row, b.dataset.q);
+  });
+  if(!me) return;
+  if(!item){
+    $("pos").textContent = "今日の分はおわり";
+    $("q").textContent = "🎉";
+    $("hint").textContent = soloDone ? soloDone + " 枚やりました。明日また復習しよう。" : "今日の復習はありません。";
+    $("a").classList.add("hidden");
+    return;
+  }
+  const c = item.card;
+  $("pos").textContent = c.pos + (item.isNew ? " · 新規" : " · 復習") + " · 残り " + queue.length + " 枚";
+  $("q").textContent = dir === "ja-en" ? c.meaning : c.word;
+  $("hint").textContent = soloRevealed ? "どれくらい覚えてた？" : "答えたらカードをタップ";
+  const a = $("a");
+  a.textContent = dir === "ja-en" ? c.word : c.meaning;
+  a.classList.toggle("hidden", !soloRevealed);
+}
+async function grade(q){
+  const item = queue.shift();
+  if(!item) return;
+  const next = sm2(item.row, q);
+  const row = Object.assign({user_id: me.id, word: item.card.word}, next);
+  progress[item.card.word] = row;
+  soloDone++; soloRevealed = false;
+  if(q === "again") queue.push({card: item.card, row: row, isNew: false});
+  renderSolo();
+  try{ await upsertProgress(row); setSync("同期済み"); }
+  catch(e){
+    const list = loadPending().filter(r => r.word !== row.word);
+    list.push(row); savePending(list);
+    setSync("オフライン保存中（未同期 " + list.length + " 件）");
+  }
+}
+
+async function login(){
+  const pin = $("pin").value.trim();
+  const msg = $("loginMsg");
+  if(!/^\d{4}$/.test(pin)){ msg.textContent = "PINは数字4桁で入れてください。"; return; }
+  const label = $("selGrade").value + "年" + $("selClass").value + "組";
+  const num = Number(numSel.value);
+  msg.textContent = "確認中…";
+  try{
+    const hash = await sha256(label + ":" + num + ":" + pin);
+    const found = await sb("flashcard_users?class_label=eq." + encodeURIComponent(label) +
+      "&student_number=eq." + num + "&select=id,class_label,student_number,pin_hash");
+    if(found.length){
+      if(found[0].pin_hash !== hash){ msg.textContent = "PINが違います。"; return; }
+      me = found[0];
+    }else{
+      if(!confirm(label + " " + num + "番で新しく登録しますか？\nPINは忘れないようにしてください。"))
+        { msg.textContent = "登録をやめました。"; return; }
+      const created = await sb("flashcard_users", {
+        method: "POST",
+        body: [{class_label: label, student_number: num, pin_hash: hash}],
+        headers: {"Prefer": "return=representation"}
+      });
+      me = created[0];
+      msg.textContent = "登録しました。";
+    }
+    const rows = await sb("flashcard_progress?user_id=eq." + me.id + "&select=*");
+    progress = {};
+    rows.forEach(r => progress[r.word] = r);
+    $("who").textContent = me.class_label + " " + me.student_number + "番";
+    $("loginPanel").classList.add("hidden");
+    $("soloPanel").classList.remove("hidden");
+    await syncPending();
+    buildQueue();
+  }catch(e){
+    msg.textContent = "接続できませんでした（" + e.message + "）。通信を確認してもう一度どうぞ。";
+  }
+}
+$("btnLogin").addEventListener("click", login);
+$("pin").addEventListener("keydown", e => { if(e.key === "Enter") login(); });
+$("btnLogout").addEventListener("click", () => {
+  me = null; progress = {}; queue = [];
+  $("soloPanel").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");
+  $("pin").value = "";
+  $("pos").textContent = "ログインしよう";
+  $("q").textContent = "準備OK？";
+  $("hint").textContent = "学年・組・出席番号とPINでログイン。";
+  $("a").classList.add("hidden");
+});
+$("newLimit").addEventListener("change", () => { if(me) buildQueue(); });
+document.querySelectorAll("#gradeRow button").forEach(b =>
+  b.addEventListener("click", () => grade(b.dataset.q)));
+window.addEventListener("online", () => { if(me) syncPending(); });
+
+async function teacher(){
+  const label = $("tGrade").value + "年" + $("tClass").value + "組";
+  const msg = $("teacherMsg"), box = $("teacherList");
+  msg.textContent = "集計中…";
+  try{
+    const users = await sb("flashcard_users?class_label=eq." + encodeURIComponent(label) +
+      "&select=id,student_number&order=student_number");
+    if(!users.length){ msg.textContent = label + " の登録はまだありません。"; box.classList.add("hidden"); return; }
+    const ids = users.map(u => u.id).join(",");
+    const rows = await sb("flashcard_progress?user_id=in.(" + ids + ")&select=user_id,interval_days,due_date");
+    const today = todayStr();
+    const agg = {};
+    users.forEach(u => agg[u.id] = {num: u.student_number, mastered: 0, learning: 0, overdue: 0});
+    rows.forEach(r => {
+      const a = agg[r.user_id]; if(!a) return;
+      if(Number(r.interval_days) >= 21) a.mastered++; else a.learning++;
+      if(r.due_date && r.due_date <= today) a.overdue++;
+    });
+    let html = "<table><tr><th>番号</th><th>覚えた<br>(21日以上)</th><th>学習中</th><th>今日の<br>期限到来</th></tr>";
+    users.forEach(u => { const a = agg[u.id];
+      html += "<tr><td>" + a.num + "</td><td>" + a.mastered + "</td><td>" + a.learning + "</td><td>" + a.overdue + "</td></tr>"; });
+    box.innerHTML = html + "</table>";
+    box.classList.remove("hidden");
+    msg.textContent = label + "：" + users.length + " 人登録";
+  }catch(e){
+    msg.textContent = "集計できませんでした（" + e.message + "）。";
+  }
+}
+$("btnTeacher").addEventListener("click", teacher);
+
+function setMode(next){
+  mode = next;
+  [...$("modeSeg").children].forEach(x => x.classList.toggle("on", x.dataset.mode === mode));
+  const pair = mode === "pair", solo = mode === "solo", teach = mode === "teacher";
+  $("settings").classList.toggle("hidden", teach);
+  $("timeSeg").classList.toggle("hidden", !pair);
+  document.querySelector(".scorebar").classList.toggle("hidden", !pair);
+  document.querySelector(".bar").classList.toggle("hidden", !pair);
+  document.querySelector(".timerbox").classList.toggle("hidden", !pair);
+  $("judgeRow").classList.toggle("hidden", !pair || state === "setup");
+  $("startRow").classList.toggle("hidden", !pair || state !== "setup");
+  document.querySelector(".controls").classList.toggle("hidden", teach);
+  $("gradeRow").classList.toggle("hidden", !solo || !me);
+  $("loginPanel").classList.toggle("hidden", !solo || !!me);
+  $("soloPanel").classList.toggle("hidden", !solo || !me);
+  $("teacherPanel").classList.toggle("hidden", !teach);
+  if(!teach) $("teacherList").classList.add("hidden");
+  $("card").classList.toggle("hidden", teach);
+  if(pair) render();
+  if(solo && me) renderSolo();
+  if(solo && !me){
+    $("pos").textContent = "ログインしよう";
+    $("q").textContent = "準備OK？";
+    $("hint").textContent = "学年・組・出席番号とPINでログイン。記録が残って、忘れる前に復習できます。";
+    $("a").classList.add("hidden");
+  }
+}
+$("modeSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(b) setMode(b.dataset.mode);
+});
+/* soloではカードタップで答え表示、方向切替はsettingsを流用 */
+$("card").addEventListener("click", () => {
+  if(mode === "solo" && me && queue.length){ soloRevealed = !soloRevealed; renderSolo(); }
+});
+$("dirSeg").addEventListener("click", () => {
+  if(mode === "solo" && me) renderSolo();
+});
+setMode("solo");
+
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
 <script src="../assets/site-motion.js"></script>
