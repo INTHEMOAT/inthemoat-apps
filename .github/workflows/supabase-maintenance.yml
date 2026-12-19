@@ -1,0 +1,68 @@
+name: Supabase maintenance
+
+# Muse に依存しない定期実行:
+# - 毎週月曜 06:40 JST: 軽い読み取りで無料枠の一時停止を回避
+# - 毎月2日 06:50 JST: 3テーブルをCSV化し、パスフレーズで暗号化して
+#   backups/ にコミット（このコミットがリポジトリの活動にもなる）
+# 暗号化にはリポジトリの Secrets「BACKUP_PASSPHRASE」が必要。
+
+on:
+  schedule:
+    - cron: "40 21 * * 0"   # 月曜 06:40 JST（週1回アクセス）
+    - cron: "50 21 1 * *"   # 2日 06:50 JST（月1回バックアップ）
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "ping or backup"
+        required: true
+        default: "ping"
+        type: choice
+        options: [ping, backup]
+
+permissions:
+  contents: write
+
+jobs:
+  maintenance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decide mode
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "50 21 1 * *" ]; then
+            echo "mode=backup" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=ping" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Keep-alive ping
+        run: python3 tools/supabase_backup.py ping
+
+      - name: Export CSVs
+        if: steps.mode.outputs.mode == 'backup'
+        run: python3 tools/supabase_backup.py backup /tmp/sb-backup
+
+      - name: Encrypt and commit backup
+        if: steps.mode.outputs.mode == 'backup'
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::Secret BACKUP_PASSPHRASE is not set. Settings > Secrets and variables > Actions で登録してください。"
+            exit 1
+          fi
+          DATE=$(TZ=Asia/Tokyo date +%F)
+          tar -czf /tmp/sb-backup.tar.gz -C /tmp sb-backup
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
+            -in /tmp/sb-backup.tar.gz \
+            -out "backups/supabase-${DATE}.tar.gz.enc" \
+            -pass env:BACKUP_PASSPHRASE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backups/
+          git commit -m "Supabase backup ${DATE} (encrypted)"
+          git push
