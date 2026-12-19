@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>フラッシュカード（ペア活動） | 英語学習サイト</title>
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="フラッシュカード">
+<style>
+  :root{--bg:#f6f8fc;--panel:#fff;--text:#16233c;--muted:#5d6d87;--border:#dde6f2;--navy:#1f3864;--teal:#0e7c7b;--coral:#e4572e;--shadow:0 1px 2px rgba(22,35,60,.05),0 8px 24px rgba(22,35,60,.06)}
+  @media (prefers-color-scheme:dark){:root{--bg:#0e1626;--panel:#182338;--text:#edf2fb;--muted:#a3b1c7;--border:#2a3a57;--navy:#e6efff;--shadow:0 8px 24px rgba(0,0,0,.35)}}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{margin:0;font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","UD デジタル 教科書体",sans-serif;background:radial-gradient(900px 420px at 85% -10%,rgba(14,124,123,.14),transparent 60%),radial-gradient(800px 400px at 0% 0%,rgba(228,87,46,.10),transparent 55%),var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow:hidden}
+  .wrap{max-width:860px;margin:0 auto;height:100dvh;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+  header{display:flex;align-items:center;gap:12px;flex:none}
+  .back{color:var(--teal);font-weight:900;text-decoration:none;font-size:15px;white-space:nowrap}
+  .back:hover{text-decoration:underline}
+  .titlebox{min-width:0}
+  .kicker{font-size:11px;font-weight:800;letter-spacing:.22em;color:var(--teal)}
+  h1{font-size:clamp(20px,4.5vw,30px);margin:1px 0 0;color:var(--navy);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .timerbox{margin-left:auto;text-align:center;background:var(--panel);border:1.5px solid var(--border);border-radius:16px;padding:5px 16px;box-shadow:var(--shadow);flex:none}
+  .timerbox .t{font-size:clamp(24px,6vw,34px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+  .timerbox .t.low{color:var(--coral)}
+  .timerbox .tl{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.12em}
+  .settings{display:flex;gap:8px;flex-wrap:wrap;flex:none}
+  .seg{display:flex;background:var(--panel);border:1.5px solid var(--border);border-radius:999px;padding:3px;box-shadow:var(--shadow)}
+  .seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:900;font-size:14px;padding:7px 13px;border-radius:999px;cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+  .seg button.on{background:var(--teal);color:#fff}
+  .seg button:active{transform:scale(.94)}
+  .seg .lab{align-self:center;font-size:12px;font-weight:800;color:var(--muted);padding:0 4px 0 10px}
+  .scorebar{display:flex;align-items:center;gap:14px;flex:none;font-weight:900;font-size:16px}
+  .scorebar .ok{color:var(--teal)} .scorebar .ng{color:var(--coral)}
+  .scorebar .left{margin-left:auto;color:var(--muted);font-size:14px}
+  .bar{height:9px;background:var(--border);border-radius:99px;overflow:hidden;flex:none}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--coral));transition:width .4s cubic-bezier(.34,1.56,.64,1)}
+  .card{flex:1;min-height:0;background:var(--panel);border:1.5px solid var(--border);border-radius:28px;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 14px 34px rgba(22,35,60,.10);cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+  .card:active{transform:scale(.99)}
+  .pos{font-size:13px;font-weight:800;color:#fff;background:var(--teal);padding:4px 12px;border-radius:99px}
+  .q{font-size:clamp(40px,11vw,84px);font-weight:900;line-height:1.15;margin:14px 0 6px;overflow-wrap:anywhere}
+  .hint{color:var(--muted);font-weight:700;font-size:15px}
+  .a{font-size:clamp(34px,9vw,64px);font-weight:900;color:var(--coral);line-height:1.2;margin-top:10px;overflow-wrap:anywhere}
+  .hidden{display:none!important}
+  .row{display:flex;gap:12px;flex:none}
+  .row button{flex:1;border:0;border-radius:20px;padding:18px 10px;font:inherit;font-weight:900;font-size:clamp(19px,5vw,26px);cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+  .row button:active{transform:scale(.96)}
+  .row button:disabled{opacity:.35;cursor:default}
+  .btn-ok{background:var(--teal);color:#fff}
+  .btn-ng{background:var(--coral);color:#fff}
+  .btn-main{background:var(--navy);color:#fff}
+  @media (prefers-color-scheme:dark){.btn-main{background:var(--teal)}}
+  .controls{display:flex;gap:8px;flex:none}
+  .controls button{flex:1;border:1.5px solid var(--border);background:var(--panel);color:var(--text);border-radius:14px;padding:11px 6px;font:inherit;font-weight:900;font-size:15px;cursor:pointer;box-shadow:var(--shadow);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+  .controls button:active{transform:scale(.95)}
+  .controls button:disabled{opacity:.35;cursor:default}
+  .overlay{position:fixed;inset:0;background:rgba(14,22,38,.55);display:grid;place-items:center;padding:20px;z-index:10}
+  .sheet{background:var(--panel);border-radius:26px;padding:28px 26px;max-width:440px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+  .sheet h2{margin:0 0 6px;font-size:26px;color:var(--navy)}
+  .sheet .big{font-size:56px;font-weight:900;line-height:1.1;margin:10px 0 2px}
+  .sheet .stats{color:var(--muted);font-weight:800;line-height:1.8}
+  .sheet .btns{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+  .sheet .btns button{border:0;border-radius:16px;padding:16px;font:inherit;font-weight:900;font-size:18px;cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+  .sheet .btns button:active{transform:scale(.96)}
+  .btn-ghost{background:var(--bg);color:var(--text);border:1.5px solid var(--border)!important}
+  @media (max-height:560px){
+    .wrap{gap:7px;padding-top:8px}
+    h1{font-size:19px}.kicker{display:none}
+    .q{font-size:clamp(30px,9vh,54px);margin:8px 0 2px}
+    .a{font-size:clamp(26px,8vh,44px)}
+    .row button{padding:12px 8px}
+    .controls button{padding:8px 4px}
+    .seg button{padding:5px 10px;font-size:13px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="../">← トップ</a>
+    <div class="titlebox">
+      <div class="kicker">SUNSHINE 3 · PROGRAM 7 · 70語</div>
+      <h1>フラッシュカード（ペア活動）</h1>
+    </div>
+    <div class="timerbox"><div class="t" id="timer">--:--</div><div class="tl">TIME</div></div>
+  </header>
+
+  <div class="settings" id="settings">
+    <div class="seg" id="dirSeg" role="group" aria-label="出題方向">
+      <button data-dir="ja-en" class="on">日本語 → 英語</button>
+      <button data-dir="en-ja">英語 → 日本語</button>
+    </div>
+    <div class="seg" id="timeSeg" role="group" aria-label="ラウンド時間">
+      <span class="lab">時間</span>
+      <button data-sec="60" class="on">60秒</button>
+      <button data-sec="90">90秒</button>
+      <button data-sec="120">120秒</button>
+      <button data-sec="0">なし</button>
+    </div>
+  </div>
+
+  <div class="scorebar">
+    <span class="ok">○ <span id="okCount">0</span></span>
+    <span class="ng">× <span id="ngCount">0</span></span>
+    <span class="left" id="leftCount">残り 70 枚</span>
+  </div>
+  <div class="bar"><i id="fill"></i></div>
+
+  <div class="card" id="card" role="button" aria-label="カードをめくる">
+    <span class="pos" id="pos">ペアで使おう</span>
+    <div class="q" id="q">準備OK？</div>
+    <div class="hint" id="hint">出題者がカードを見せて、回答者が答える。タップで答え表示。</div>
+    <div class="a hidden" id="a"></div>
+  </div>
+
+  <div class="row" id="judgeRow">
+    <button class="btn-ng" id="btnNg" disabled>× まだ</button>
+    <button class="btn-ok" id="btnOk" disabled>○ できた</button>
+  </div>
+  <div class="row hidden" id="startRow">
+    <button class="btn-main" id="btnStart">スタート</button>
+  </div>
+
+  <div class="controls">
+    <button id="btnSpeak">🔊 発音</button>
+    <button id="btnPause" disabled>一時停止</button>
+    <button id="btnStop" disabled>中止</button>
+    <button id="btnShuffle">シャッフル</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="result">
+  <div class="sheet">
+    <h2 id="resultTitle">結果</h2>
+    <div class="big" id="resultBig">0 / 0</div>
+    <div class="stats" id="resultStats"></div>
+    <div class="btns">
+      <button class="btn-main" id="btnSwap">交代して再挑戦</button>
+      <button class="btn-ok hidden" id="btnReview">×だけ復習する</button>
+      <button class="btn-ghost" id="btnClose">設定にもどる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const WORDS = [{"word": "quality", "pos": "名", "meaning": "質"}, {"word": "lift", "pos": "動", "meaning": "持ち上げる"}, {"word": "powerful", "pos": "形", "meaning": "強力な、たくましい"}, {"word": "vacuum cleaner", "pos": "名", "meaning": "電気掃除機"}, {"word": "wish", "pos": "動", "meaning": "～であればよいのに（と思う）"}, {"word": "wouldn't", "pos": "短", "meaning": "would notの短縮形"}, {"word": "abroad", "pos": "形", "meaning": "外国へ[に、で]"}, {"word": "band", "pos": "名", "meaning": "バンド、楽団"}, {"word": "belong", "pos": "動", "meaning": "属している、一員である"}, {"word": "belong to ～", "pos": "連", "meaning": "（～に）属する、（～の）一員である"}, {"word": "classroom", "pos": "名", "meaning": "教室"}, {"word": "dictionary", "pos": "名", "meaning": "辞書"}, {"word": "fever", "pos": "名", "meaning": "熱、発熱"}, {"word": "heater", "pos": "名", "meaning": "暖房器具、ヒーター"}, {"word": "musical", "pos": "名", "meaning": "ミュージカル"}, {"word": "rock", "pos": "名", "meaning": "ロック（ミュージック）"}, {"word": "shake", "pos": "動", "meaning": "振る、揺り動かす"}, {"word": "shake hands with ～", "pos": "連", "meaning": "～と握手する"}, {"word": "vocalist", "pos": "名", "meaning": "ボーカリスト、（バンドの）ボーカル"}, {"word": "AI", "pos": "名", "meaning": "人工知能"}, {"word": "ALS", "pos": "名", "meaning": "筋萎縮性側索硬化症"}, {"word": "around", "pos": "前", "meaning": "～の近くで[の]"}, {"word": "control", "pos": "動", "meaning": "制御する、操作する"}, {"word": "disease", "pos": "名", "meaning": "病気"}, {"word": "including", "pos": "前", "meaning": "～を含めて"}, {"word": "movement", "pos": "名", "meaning": "動き、動作"}, {"word": "muscle", "pos": "名", "meaning": "筋肉"}, {"word": "order", "pos": "名", "meaning": "注文"}, {"word": "patient", "pos": "名", "meaning": "患者"}, {"word": "these days", "pos": "連", "meaning": "近ごろは"}, {"word": "weak", "pos": "形", "meaning": "弱い"}, {"word": "come true", "pos": "連", "meaning": "実現する"}, {"word": "emotion", "pos": "名", "meaning": "感情"}, {"word": "far away", "pos": "連", "meaning": "はるか遠くに"}, {"word": "imagination", "pos": "名", "meaning": "想像（力）"}, {"word": "imagine", "pos": "動", "meaning": "想像する"}, {"word": "mask", "pos": "名", "meaning": "仮面"}, {"word": "probably", "pos": "副", "meaning": "たぶん、おそらく"}, {"word": "simple", "pos": "形", "meaning": "飾り気のない、単純な、簡素な"}, {"word": "take a class", "pos": "連", "meaning": "授業を受ける"}, {"word": "various", "pos": "形", "meaning": "さまざまな"}, {"word": "alone", "pos": "形", "meaning": "孤独な、たったひとりの"}, {"word": "certainly", "pos": "副", "meaning": "確かに"}, {"word": "connect", "pos": "動", "meaning": "つながる、親しくなる"}, {"word": "get along with ～", "pos": "連", "meaning": "～と仲よくやっていく"}, {"word": "inventor", "pos": "名", "meaning": "発明者、発明家"}, {"word": "itself", "pos": "代", "meaning": "それ自体、そのもの"}, {"word": "loneliness", "pos": "名", "meaning": "孤独、さびしさ"}, {"word": "no longer ～", "pos": "連", "meaning": "もはや～でない"}, {"word": "not ～ but …", "pos": "連", "meaning": "～ではなく…"}, {"word": "rather", "pos": "副", "meaning": "むしろ"}, {"word": "society", "pos": "名", "meaning": "社会"}, {"word": "take part in ～", "pos": "連", "meaning": "～に参加する"}, {"word": "much", "pos": "副", "meaning": "（形容詞、副詞の比較級を修飾して）ずっと、はるかに"}, {"word": "shrink", "pos": "動", "meaning": "縮ませる、減らす"}, {"word": "trash can", "pos": "名", "meaning": "くず入れ"}, {"word": "document", "pos": "名", "meaning": "（コンピュータの）ドキュメント、文書"}, {"word": "drive", "pos": "動", "meaning": "（車などを）運転する"}, {"word": "password", "pos": "名", "meaning": "パスワード、合言葉"}, {"word": "access", "pos": "名", "meaning": "（場所への）接近方法、交通手段"}, {"word": "against", "pos": "前", "meaning": "～に対抗して、反対して"}, {"word": "ball game tournament", "pos": "名", "meaning": "球技大会"}, {"word": "exhibition", "pos": "名", "meaning": "展覧会、展示会"}, {"word": "inter-class", "pos": "形", "meaning": "クラス対抗の"}, {"word": "introduction", "pos": "名", "meaning": "紹介"}, {"word": "last", "pos": "動", "meaning": "続く"}, {"word": "main", "pos": "形", "meaning": "おもな"}, {"word": "race", "pos": "名", "meaning": "競走、レース"}, {"word": "relay", "pos": "名", "meaning": "リレー競争"}, {"word": "several", "pos": "形", "meaning": "いくつかの、数個[人]の"}];
+const $ = id => document.getElementById(id);
+let dir = "ja-en", roundSec = 60;
+let deck = [], idx = 0, ok = 0, ng = 0, ngList = [], revealed = false;
+let state = "setup";
+let remain = 0, timerId = null, lastTick = 0;
+
+function shuffled(list){
+  const a = list.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function fmt(sec){
+  sec = Math.max(0, Math.ceil(sec));
+  return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+}
+function current(){ return deck[idx] || null; }
+
+function render(){
+  const c = current();
+  $("okCount").textContent = ok;
+  $("ngCount").textContent = ng;
+  const total = deck.length || WORDS.length;
+  const done = ok + ng;
+  $("leftCount").textContent = state === "setup"
+    ? "全 " + WORDS.length + " 枚"
+    : "残り " + Math.max(0, total - done) + " 枚";
+  $("fill").style.width = (total ? (done / total) * 100 : 0) + "%";
+  const t = $("timer");
+  if(roundSec === 0){ t.textContent = "--:--"; t.classList.remove("low"); }
+  else{
+    t.textContent = fmt(state === "setup" ? roundSec : remain);
+    t.classList.toggle("low", state === "playing" && remain <= 10);
+  }
+  if(state === "setup"){
+    $("pos").textContent = "ペアで使おう";
+    $("q").textContent = "準備OK？";
+    $("hint").textContent = "出題者がカードを見せて、回答者が答える。タップで答え表示。";
+    $("a").classList.add("hidden");
+  }else if(c){
+    $("pos").textContent = c.pos + " · " + (idx + 1) + " / " + deck.length;
+    $("q").textContent = dir === "ja-en" ? c.meaning : c.word;
+    $("hint").textContent = revealed ? "" : "答えたらカードをタップ";
+    const a = $("a");
+    a.textContent = dir === "ja-en" ? c.word : c.meaning;
+    a.classList.toggle("hidden", !revealed);
+  }
+  const playing = state === "playing";
+  $("btnOk").disabled = !playing;
+  $("btnNg").disabled = !playing;
+  $("btnPause").disabled = !(playing || state === "paused");
+  $("btnPause").textContent = state === "paused" ? "再開" : "一時停止";
+  $("btnStop").disabled = !(playing || state === "paused");
+  $("judgeRow").classList.toggle("hidden", state === "setup");
+  $("startRow").classList.toggle("hidden", state !== "setup");
+  $("settings").style.opacity = state === "setup" ? "1" : ".45";
+  $("settings").style.pointerEvents = state === "setup" ? "auto" : "none";
+}
+
+function startRound(source){
+  deck = shuffled(source || WORDS);
+  idx = 0; ok = 0; ng = 0; ngList = []; revealed = false;
+  remain = roundSec;
+  state = "playing";
+  $("result").classList.add("hidden");
+  startTimer();
+  render();
+}
+function startTimer(){
+  stopTimer();
+  if(roundSec === 0) return;
+  lastTick = performance.now();
+  timerId = setInterval(() => {
+    const now = performance.now();
+    remain -= (now - lastTick) / 1000;
+    lastTick = now;
+    if(remain <= 0){ remain = 0; render(); finish("時間切れ！"); return; }
+    render();
+  }, 200);
+}
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId = null; } }
+
+function finish(title){
+  stopTimer();
+  state = "result";
+  const done = ok + ng;
+  const rate = done ? Math.round((ok / done) * 100) : 0;
+  $("resultTitle").textContent = title;
+  $("resultBig").textContent = ok + " / " + done;
+  $("resultStats").innerHTML =
+    "できた " + ok + " 枚 ・ まだ " + ng + " 枚<br>正答率 " + rate + "%" +
+    (roundSec ? " ・ " + roundSec + "秒ラウンド" : "");
+  $("btnReview").classList.toggle("hidden", ngList.length === 0);
+  if(ngList.length) $("btnReview").textContent = "×だけ復習する（" + ngList.length + "枚）";
+  $("result").classList.remove("hidden");
+  render();
+}
+function toSetup(){
+  stopTimer();
+  state = "setup"; deck = []; idx = 0; ok = 0; ng = 0; ngList = []; revealed = false;
+  $("result").classList.add("hidden");
+  render();
+}
+function judge(good){
+  if(state !== "playing") return;
+  const c = current(); if(!c) return;
+  if(good) ok++; else { ng++; ngList.push(c); }
+  idx++; revealed = false;
+  if(idx >= deck.length){ render(); finish("全部おわった！"); return; }
+  render();
+}
+function speak(){
+  const c = current();
+  const text = c ? c.word : "flash cards";
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/[～…]/g, " "));
+    u.lang = "en-US"; u.rate = 0.9;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+$("card").addEventListener("click", () => {
+  if(state === "playing"){ revealed = !revealed; render(); }
+});
+$("btnOk").addEventListener("click", () => judge(true));
+$("btnNg").addEventListener("click", () => judge(false));
+$("btnStart").addEventListener("click", () => startRound());
+$("btnSwap").addEventListener("click", () => startRound());
+$("btnReview").addEventListener("click", () => startRound(ngList.slice()));
+$("btnClose").addEventListener("click", toSetup);
+$("btnSpeak").addEventListener("click", speak);
+$("btnShuffle").addEventListener("click", () => {
+  if(state === "playing" || state === "paused"){
+    const rest = shuffled(deck.slice(idx));
+    deck = deck.slice(0, idx).concat(rest);
+    revealed = false; render();
+  }
+});
+$("btnPause").addEventListener("click", () => {
+  if(state === "playing"){ state = "paused"; stopTimer(); render(); }
+  else if(state === "paused"){ state = "playing"; startTimer(); render(); }
+});
+$("btnStop").addEventListener("click", toSetup);
+$("dirSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b || state !== "setup") return;
+  dir = b.dataset.dir;
+  [...$("dirSeg").children].forEach(x => x.classList.toggle("on", x === b));
+});
+$("timeSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b || state !== "setup") return;
+  roundSec = Number(b.dataset.sec);
+  [...$("timeSeg").querySelectorAll("button")].forEach(x => x.classList.toggle("on", x === b));
+  render();
+});
+document.addEventListener("keydown", e => {
+  if(state === "playing"){
+    if(e.key === " " || e.key === "Enter"){ e.preventDefault(); revealed = !revealed; render(); }
+    if(e.key === "ArrowRight") judge(true);
+    if(e.key === "ArrowLeft") judge(false);
+  }
+  if(e.key === "Escape" && (state === "playing" || state === "paused")) $("btnPause").click();
+});
+render();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+<script src="../assets/site-motion.js"></script>
+</body>
+</html>
