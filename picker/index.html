@@ -45,18 +45,18 @@ button{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}button:active{trans
 <details><summary>欠席・除外する番号（タップで除外）</summary><div id="nums"></div></details>
 </div><script>
 const $=id=>document.getElementById(id);
-let mode='pick',excluded=new Set(JSON.parse(localStorage.getItem('pickerExcluded')||'[]')),picked=[];
-$('count').value=localStorage.getItem('pickerCount')||35;
+let mode='pick',excluded=new Set(JSON.parse(localStorage.getItem('pickerExcluded')||'[]')),picked=[],animating=false;
+$('count').value=Math.max(2,Math.min(60,parseInt(localStorage.getItem('pickerCount'),10)||35));
 const pool=()=>Array.from({length:+$('count').value},(_,i)=>i+1).filter(n=>!excluded.has(n));
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function renderNums(){$('nums').innerHTML=Array.from({length:+$('count').value},(_,i)=>i+1).map(n=>`<button class="num ${excluded.has(n)?'off':''} ${picked.includes(n)?'done':''}" data-n="${n}">${n}</button>`).join('');
-document.querySelectorAll('.num').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;excluded.has(n)?excluded.delete(n):excluded.add(n);picked=picked.filter(x=>x!==n);save();renderNums();status()})}
+document.querySelectorAll('.num').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;excluded.has(n)?excluded.delete(n):excluded.add(n);picked=picked.filter(x=>x!==n);$('groups').innerHTML='';save();renderNums();status()})}
 function save(){localStorage.setItem('pickerExcluded',JSON.stringify([...excluded]));localStorage.setItem('pickerCount',$('count').value)}
 function status(){$('history').textContent=picked.length?`当てた番号：${picked.join('、')}（残り${pool().filter(n=>!picked.includes(n)).length}人）`:''}
-function pick(){let rest=pool().filter(n=>!picked.includes(n));if(!rest.length){picked=[];rest=pool();$('hint').textContent='全員当たりました。最初から始めます。'}
+function pick(){if(animating)return;if(!pool().length){$('hint').textContent='全員が除外されています。番号をタップして戻してください。';return}let rest=pool().filter(n=>!picked.includes(n));if(!rest.length){picked=[];rest=pool();$('hint').textContent='全員当たりました。最初から始めます。'}
 const final=rest[Math.floor(Math.random()*rest.length)];const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let ticks=reduced?0:14;const iv=setInterval(()=>{$('big').innerHTML=pool()[Math.floor(Math.random()*pool().length)]+'<small> 番</small>';if(--ticks<0){clearInterval(iv);$('big').innerHTML=final+'<small> 番</small>';picked.push(final);$('hint').textContent=`残り${pool().length-picked.length}人`;renderNums();status()}},70)}
-function group(){const p=shuffle(pool()),s=+$('size').value,out=[];for(let i=0;i<p.length;i+=s)out.push(p.slice(i,i+s));
+let ticks=reduced?0:14;animating=true;$('mainBtn').disabled=true;const iv=setInterval(()=>{$('big').innerHTML=pool()[Math.floor(Math.random()*pool().length)]+'<small> 番</small>';if(--ticks<0){clearInterval(iv);$('big').innerHTML=final+'<small> 番</small>';picked.push(final);animating=false;$('mainBtn').disabled=false;$('hint').textContent=`残り${pool().length-picked.length}人`;renderNums();status()}},70)}
+function group(){const p=shuffle(pool()),s=+$('size').value,out=[];if(p.length<2){$('groups').innerHTML='<div class="group">対象が2人未満です。除外を戻してください。</div>';return}for(let i=0;i<p.length;i+=s)out.push(p.slice(i,i+s));
 if(out.length>1&&out[out.length-1].length===1){out[out.length-2].push(out.pop()[0])}
 $('groups').innerHTML=out.map((g,i)=>`<div class="group"><b>GROUP ${i+1}</b><div>${g.join(' ・ ')}</div></div>`).join('')}
 function setMode(m){mode=m;$('tabPick').setAttribute('aria-selected',m==='pick');$('tabGroup').setAttribute('aria-selected',m==='group');
@@ -65,7 +65,7 @@ $('mainBtn').textContent=m==='pick'?'選ぶ':'グループを作る';if(m==='gro
 $('mainBtn').onclick=()=>mode==='pick'?pick():group();
 $('tabPick').onclick=()=>setMode('pick');$('tabGroup').onclick=()=>setMode('group');
 $('reset').onclick=()=>{picked=[];$('big').textContent='?';$('hint').textContent='「選ぶ」を押してください';$('groups').innerHTML='';renderNums();status()};
-$('count').onchange=()=>{picked=[];save();renderNums();status()};$('size').onchange=group;
+$('count').onchange=()=>{const v=Math.max(2,Math.min(60,parseInt($('count').value,10)||35));$('count').value=v;picked=[];$('groups').innerHTML='';save();renderNums();status()};$('size').onchange=()=>{if(mode==='group')group()};
 renderNums();status();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>

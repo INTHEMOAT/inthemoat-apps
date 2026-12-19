@@ -1168,7 +1168,7 @@
 
         function addLap() {
           var elapsed = elapsedMs();
-          if (elapsed <= 0) return;
+          if (!running || elapsed <= 0) return;
           laps.push(elapsed);
           renderLaps();
         }
@@ -1359,6 +1359,9 @@
         tickClock();
         setInterval(tickClock, 1000);
 
+        document.addEventListener("visibilitychange", function () {
+          if (running && document.visibilityState === "visible") requestWakeLock();
+        });
         updateStartBtn();
         render();
       })();

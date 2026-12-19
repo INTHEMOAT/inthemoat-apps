@@ -301,6 +301,26 @@ async function sb(path, opts){
   return t ? JSON.parse(t) : null;
 }
 
+async function sbAll(path){
+  const out = []; const page = 1000;
+  for(let from = 0; ; from += page){
+    const sep = path.includes("?") ? "&" : "?";
+    const rows = await sb(path + sep + "limit=" + page + "&offset=" + from);
+    out.push(...rows);
+    if(rows.length < page) break;
+  }
+  return out;
+}
+function escapeHtml(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function localDateStr(iso){
+  if(!iso) return "";
+  const d = new Date(iso);
+  return isNaN(d) ? String(iso).slice(0,10) : todayStr(d);
+}
+
 /* ===== 画面切り替え ===== */
 function show(screen){
   $("loginPanel").classList.toggle("hidden", screen !== "login");
@@ -377,7 +397,7 @@ async function syncPending(){
 window.addEventListener("online", () => { if(me) syncPending(); });
 
 /* ===== 学習 ===== */
-function buildQueue(){
+function buildQueue(preserve){
   const today = todayStr();
   const due = [], fresh = [];
   let mastered = 0;
@@ -394,8 +414,24 @@ function buildQueue(){
   const newToday = Object.values(progress).filter(r =>
     r.first_seen_at && new Date(r.first_seen_at).toLocaleDateString("sv-SE") === today).length;
   const allowance = Math.max(0, limit - newToday);
-  queue = due.concat(shuffled(fresh).slice(0, allowance));
-  doneToday = 0; revealed = false;
+  if(preserve && queue.length){
+    // 学習途中のキュー（もう一度カード含む）を維持し、新規だけ上限に合わせて増減
+    const kept = queue.filter(item => !item.isNew);
+    const freshInQueue = queue.filter(item => item.isNew);
+    const wantFresh = Math.max(0, allowance - 0);
+    let freshPart = freshInQueue.slice(0, wantFresh);
+    if(freshPart.length < wantFresh){
+      const inQueue = new Set(queue.map(item => item.card.word));
+      const extra = shuffled(fresh.filter(f => !inQueue.has(f.card.word)))
+        .slice(0, wantFresh - freshPart.length);
+      freshPart = freshPart.concat(extra);
+    }
+    queue = kept.concat(freshPart);
+  }else{
+    queue = due.concat(shuffled(fresh).slice(0, allowance));
+    doneToday = 0;
+  }
+  revealed = false;
   $("dueCount").textContent = due.length;
   $("newCount").textContent = Math.min(allowance, fresh.length);
   $("learningCount").textContent = Object.keys(progress).length - mastered;
@@ -429,9 +465,12 @@ function renderCard(){
   $("ex").classList.toggle("hidden", !revealed || !c.example);
   $("exja").classList.toggle("hidden", !revealed || !c.example_ja);
 }
+let grading = false;
 async function grade(q){
+  if(grading) return;
+  grading = true;
   const item = queue.shift();
-  if(!item) return;
+  if(!item){ grading = false; return; }
   const row = Object.assign({user_id: me.id, word: item.card.word}, sm2(item.row, q));
   if(!item.row) row.first_seen_at = new Date().toISOString();
   else if(item.row.first_seen_at) row.first_seen_at = item.row.first_seen_at;
@@ -444,7 +483,7 @@ async function grade(q){
     const list = loadPending().filter(r => r.word !== row.word);
     list.push(row); savePending(list);
     setSync("オフライン保存中（未同期 " + list.length + " 件）");
-  }
+  }finally{ grading = false; }
 }
 document.querySelectorAll("#gradeRow button").forEach(b =>
   b.addEventListener("click", () => grade(b.dataset.q)));
@@ -457,7 +496,7 @@ $("dirSeg").addEventListener("click", e => {
   [...$("dirSeg").children].forEach(x => x.classList.toggle("on", x === b));
   revealed = false; renderCard();
 });
-$("newLimit").addEventListener("change", () => { if(me) buildQueue(); });
+$("newLimit").addEventListener("change", () => { if(me) buildQueue(true); });
 function speak(text){
   try{
     speechSynthesis.cancel();
@@ -475,6 +514,7 @@ async function enterStudy(user){
   const rows = await sb("flashcard_progress?user_id=eq." + me.id + "&select=*");
   progress = {};
   rows.forEach(r => progress[r.word] = r);
+  loadPending().forEach(r => { progress[r.word] = r; });
   $("who").textContent = (me.nickname ? me.nickname + "（" : "") + me.class_label + " " + me.student_number + "番" + (me.nickname ? "）" : "");
   show("study");
   await syncPending();
@@ -534,7 +574,8 @@ $("btnRegister").addEventListener("click", register);
 $("pin").addEventListener("keydown", e => { if(e.key === "Enter") login(); });
 $("rPin2").addEventListener("keydown", e => { if(e.key === "Enter") register(); });
 $("btnLogout").addEventListener("click", () => {
-  me = null; progress = {}; queue = [];
+  me = null; msUser = null; progress = {}; queue = [];
+  $("nickRow").classList.add("hidden");
   localStorage.removeItem("fc_ms_session");
   $("pin").value = "";
   $("loginMsg").textContent = "";
@@ -557,18 +598,18 @@ async function admin(){
       return;
     }
     const ids = users.map(u => u.id).join(",");
-    const rows = await sb("flashcard_progress?user_id=in.(" + ids + ")" +
-      "&select=user_id,word,interval_days,due_date,lapses,last_reviewed_at");
+    const rows = await sbAll("flashcard_progress?user_id=in.(" + ids + ")" +
+      "&select=user_id,word,interval_days,due_date,lapses,last_reviewed_at&order=id");
     const today = todayStr();
     const agg = {};
-    users.forEach(u => agg[u.id] = {num: u.student_number, nickname: u.nickname || "", created: (u.created_at || "").slice(0,10),
+    users.forEach(u => agg[u.id] = {num: u.student_number, nickname: u.nickname || "", created: localDateStr(u.created_at),
       mastered: 0, learning: 0, overdue: 0, last: ""});
     const wordAgg = {};
     rows.forEach(r => {
       const a = agg[r.user_id]; if(!a) return;
       if(Number(r.interval_days) >= 21) a.mastered++; else a.learning++;
       if(r.due_date && r.due_date <= today) a.overdue++;
-      const d = (r.last_reviewed_at || "").slice(0,10);
+      const d = localDateStr(r.last_reviewed_at);
       if(d > a.last) a.last = d;
       const w = wordAgg[r.word] || (wordAgg[r.word] = {word: r.word, lapses: 0, learners: 0});
       w.lapses += r.lapses || 0; w.learners++;
@@ -582,7 +623,7 @@ async function admin(){
       "<span>直近7日に学習 " + active + " 人</span>";
     let html = "<table><tr><th>番号</th><th>ニックネーム</th><th>覚えた<br>(21日以上)</th><th>学習中</th><th>今日の<br>期限到来</th><th>最終学習日</th><th>登録日</th></tr>";
     adminRows.forEach(a => {
-      html += "<tr><td>" + a.num + "</td><td>" + (a.nickname || "") + "</td><td>" + a.mastered + "</td><td>" + a.learning +
+      html += "<tr><td>" + a.num + "</td><td>" + escapeHtml(a.nickname || "") + "</td><td>" + a.mastered + "</td><td>" + a.learning +
         "</td><td>" + a.overdue + "</td><td>" + (a.last || "—") + "</td><td>" + a.created + "</td></tr>";
     });
     html += "</table>";
@@ -590,7 +631,7 @@ async function admin(){
       .sort((a,b) => b.lapses - a.lapses).slice(0, 10);
     if(hard.length){
       html += "<h3>苦手単語ランキング（「もう一度」の合計）</h3><table><tr><th>単語</th><th>もう一度</th><th>学習した人数</th></tr>";
-      hard.forEach(w => { html += "<tr><td>" + w.word + "</td><td>" + w.lapses + "</td><td>" + w.learners + "</td></tr>"; });
+      hard.forEach(w => { html += "<tr><td>" + escapeHtml(w.word) + "</td><td>" + w.lapses + "</td><td>" + w.learners + "</td></tr>"; });
       html += "</table>";
     }
     box.innerHTML = html;
@@ -633,9 +674,11 @@ $("btnMove").addEventListener("click", async () => {
 });
 
 $("btnCsv").addEventListener("click", () => {
-  const head = "クラス,番号,覚えた,学習中,今日の期限到来,最終学習日,登録日\n";
+  const head = "クラス,番号,ニックネーム,覚えた,学習中,今日の期限到来,最終学習日,登録日\n";
+  const csvCell = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
   const body = adminRows.map(a =>
-    [adminLabel, a.num, a.mastered, a.learning, a.overdue, a.last, a.created].join(",")).join("\n");
+    [adminLabel, a.num, a.nickname || "", a.mastered, a.learning, a.overdue, a.last, a.created]
+      .map(csvCell).join(",")).join("\n");
   const blob = new Blob(["\ufeff" + head + body], {type: "text/csv"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -675,6 +718,13 @@ async function msRefresh(session){
 }
 async function msResolve(){
   // URLフラグメントのトークンを取り込む
+  if(location.hash.includes("error=")){
+    const ep = new URLSearchParams(location.hash.slice(1));
+    history.replaceState(null, "", location.pathname + location.search);
+    $("loginMsg").textContent = "Microsoftログインでエラーになりました（" +
+      (ep.get("error_description") || ep.get("error") || "") + "）。もう一度お試しください。";
+    return false;
+  }
   if(location.hash.includes("access_token=")){
     const params = new URLSearchParams(location.hash.slice(1));
     const session = {access_token: params.get("access_token"),
@@ -695,10 +745,21 @@ async function msResolve(){
     localStorage.removeItem("fc_ms_session");
     return false;
   }
-  const found = await sb("flashcard_users?auth_user_id=eq." + msUser.id +
-    "&select=id,class_label,student_number,nickname");
+  let found;
+  try{
+    found = await sb("flashcard_users?auth_user_id=eq." + msUser.id +
+      "&select=id,class_label,student_number,nickname");
+  }catch(e){
+    $("loginMsg").textContent = "ログイン情報を確認できませんでした（" + e.message + "）。もう一度お試しください。";
+    return false;
+  }
   if(found.length){
-    await enterStudy(found[0]);
+    try{ await enterStudy(found[0]); }
+    catch(e){
+      $("loginMsg").textContent = "学習記録を読み込めませんでした（" + e.message + "）。";
+      show("login");
+      return false;
+    }
   }else{
     $("linkSub").textContent = (msUser.email ? msUser.email + " で" : "") +
       "ログインできました。自分の学年・組・出席番号を選んでください。次回からは自動でログインできます。";
@@ -796,14 +857,14 @@ function renderWords(){
       const s = wordStatus(c);
       const row = progress[c.word];
       let st = labels[s];
-      if(row) st += "・次回 " + (row.due_date <= today ? "今日" : row.due_date.slice(5).replace("-", "/"));
+      if(row && row.due_date) st += "・次回 " + (row.due_date <= today ? "今日" : row.due_date.slice(5).replace("-", "/"));
       return '<button class="wordcell s' + s + '" data-word="' + c.word.replace(/"/g, "&quot;") + '">' +
-        '<div class="w">' + c.word + '</div><div class="m">' + c.meaning + '</div>' +
+        '<div class="w">' + escapeHtml(c.word) + '</div><div class="m">' + escapeHtml(c.meaning) + '</div>' +
         '<div class="st">' + st + '</div></button>';
     }).join("");
 }
 $("btnWords").addEventListener("click", () => { renderWords(); show("words"); });
-$("wordsBack").addEventListener("click", () => { show("study"); buildQueue(); });
+$("wordsBack").addEventListener("click", () => { show("study"); buildQueue(true); });
 $("wordFilter").addEventListener("click", e => {
   const b = e.target.closest("button"); if(!b) return;
   wordFilter = b.dataset.f;

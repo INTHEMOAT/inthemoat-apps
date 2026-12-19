@@ -428,8 +428,8 @@ var SETS = {"基本セット": null};
         sel.appendChild(opt);
       }
     });
-    if(!first){ WORDS=SETS[sel.value]; }
-    sel.addEventListener("change",function(){ if(SETS[sel.value]) WORDS=SETS[sel.value]; });
+    if(!first&&!playing&&!starting){ WORDS=SETS[sel.value]; }
+    sel.addEventListener("change",function(){ if(playing||starting){ return; } if(SETS[sel.value]) WORDS=SETS[sel.value]; });
   }).catch(function(){});
 })();
 
@@ -774,9 +774,12 @@ function start(){
       $("pauseBtn").disabled=false;$("stopBtn").disabled=false;$("gameStatus").textContent="プレイ中（Escで一時停止）";
       cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
       clearInterval(timer);
+      var lastTick=Date.now();
       timer=setInterval(function(){
-        if(paused)return;
-        timeLeft-=.1;elapsed+=.1;
+        var now=Date.now();
+        if(paused){ lastTick=now; return; }
+        var dt=(now-lastTick)/1000; lastTick=now;
+        timeLeft-=dt;elapsed+=dt;
         var whole=Math.ceil(timeLeft);
         if(whole!==lastWholeSecond){lastWholeSecond=whole;if(whole<=5&&whole>0)tone(880,.09,"sine",.3,0)}
         updateHud();
@@ -899,10 +902,10 @@ function stopGame(){
   $("hint").textContent=isSmallScreen()?"スマホは画面キーボードで入力できます。OSのキーボードは開きません。":"コースを選んでスタートしてください。";
   tone(392,.16,"triangle",.35,0,262);
 }
-$("pauseBtn").addEventListener("click",function(){paused?resumeGame():pauseGame()});
+$("pauseBtn").addEventListener("click",function(){this.blur();paused?resumeGame():pauseGame()});
 $("resumeBtn").addEventListener("click",resumeGame);
 $("restartBtn").addEventListener("click",function(){stopGame();start()});
-$("stopBtn").addEventListener("click",stopGame);
+$("stopBtn").addEventListener("click",function(){this.blur();stopGame()});
 $("stopBtn2").addEventListener("click",stopGame);
 
 // ---- ランキング (Supabase) ----
@@ -913,6 +916,7 @@ function loadRanking(){
   fetch(SB_URL+"/rest/v1/scores?select=name,score,plates,mode&order=score.desc&limit=10",{headers:sbHeaders()})
   .then(function(r){return r.json()})
   .then(function(rows){
+    if(!Array.isArray(rows))throw 0;
     if(!rows.length){$("rankingList").textContent="まだ記録がありません。最初の1人になろう！";return}
     $("rankingList").innerHTML=rows.map(function(r,i){
       var medal=["🥇","🥈","🥉"][i]||(i+1)+"位";
@@ -925,12 +929,13 @@ function submitScore(){
   var name=($("nameInput").value||"").trim().slice(0,20);
   if(!name){alert("名前（出席番号やニックネーム）を入れてね");return}
   localStorage.setItem("sushiName",name);
+  var btn=$("submitBtn"); if(btn)btn.disabled=true;
   fetch(SB_URL+"/rest/v1/scores",{method:"POST",headers:sbHeaders(),body:JSON.stringify({name:name,score:score,plates:eaten,combo:maxCombo,mode:mode})})
   .then(function(r){if(!r.ok)throw 0;$("submitBtn").textContent="登録しました！";$("submitBtn").disabled=true;loadRanking()})
-  .catch(function(){alert("登録に失敗しました。もう一度押してね")});
+  .catch(function(){var b=$("submitBtn");if(b)b.disabled=false;alert("登録に失敗しました。もう一度押してね")});
 }
 loadRanking();resetHudForCourse();
-$("startBtn").addEventListener("click",start);
+$("startBtn").addEventListener("click",function(){this.blur();start()});
 document.addEventListener("keydown",function(e){
   var tag=(document.activeElement&&document.activeElement.tagName)||"";
   if(playing&&e.key==="Escape"&&tag!=="INPUT"){
@@ -941,6 +946,7 @@ document.addEventListener("keydown",function(e){
     e.preventDefault();start();return;
   }
   if(!playing||!current)return;
+  if(e.key===" ")e.preventDefault();
   if(e.key.length!==1)return;
   handleCharacter(e.key,null);
 });
