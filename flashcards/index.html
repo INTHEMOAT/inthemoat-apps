@@ -180,6 +180,11 @@
       <button class="linkbtn" id="btnLogout">ログアウト</button>
       <span class="sync" id="syncState"></span>
     </div>
+    <div class="formrow hidden" id="nickRow" style="margin-top:10px">
+      <label class="field">ニックネーム（12文字まで）<input id="nickInput" type="text" maxlength="12" placeholder="例: たろう"></label>
+      <button class="go" id="btnNickSave">保存する</button>
+      <button class="linkbtn" id="btnNickCancel">キャンセル</button>
+    </div>
   </div>
 
 
@@ -745,11 +750,16 @@ $("linkCancel").addEventListener("click", () => {
 });
 
 /* ===== ニックネーム・単語リスト ===== */
-$("btnNick").addEventListener("click", async () => {
+$("btnNick").addEventListener("click", () => {
   if(!me) return;
-  const name = prompt("ニックネームを入れてください（12文字まで）", me.nickname || "");
-  if(name === null) return;
-  const nick = name.trim().slice(0, 12) || null;
+  $("nickInput").value = me.nickname || "";
+  $("nickRow").classList.remove("hidden");
+  $("nickInput").focus();
+});
+$("btnNickCancel").addEventListener("click", () => $("nickRow").classList.add("hidden"));
+$("btnNickSave").addEventListener("click", async () => {
+  if(!me) return;
+  const nick = $("nickInput").value.trim().slice(0, 12) || null;
   try{
     await sb("flashcard_users?id=eq." + me.id, {
       method: "PATCH", body: {nickname: nick},
@@ -757,7 +767,9 @@ $("btnNick").addEventListener("click", async () => {
     });
     me.nickname = nick;
     $("who").textContent = (nick ? nick + "（" : "") + me.class_label + " " + me.student_number + "番" + (nick ? "）" : "");
-  }catch(e){ alert("保存できませんでした（" + e.message + "）"); }
+    $("nickRow").classList.add("hidden");
+    setSync("ニックネームを保存しました");
+  }catch(e){ setSync("保存できませんでした（" + e.message + "）"); }
 });
 let wordFilter = "all";
 function wordStatus(c){
