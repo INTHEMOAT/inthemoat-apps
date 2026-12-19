@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>フラッシュカード（復習・ペア活動） | 英語学習サイト</title>
+<title>単語カード | 英語学習サイト</title>
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" type="image/png" href="../icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="フラッシュカード">
+<meta name="apple-mobile-web-app-title" content="単語カード">
 <style>
   :root{--bg:#f6f8fc;--panel:#fff;--text:#16233c;--muted:#5d6d87;--border:#dde6f2;--navy:#1f3864;--teal:#0e7c7b;--coral:#e4572e;--shadow:0 1px 2px rgba(22,35,60,.05),0 8px 24px rgba(22,35,60,.06)}
   @media (prefers-color-scheme:dark){:root{--bg:#0e1626;--panel:#182338;--text:#edf2fb;--muted:#a3b1c7;--border:#2a3a57;--navy:#e6efff;--shadow:0 8px 24px rgba(0,0,0,.35)}}
@@ -19,85 +19,65 @@
   header{display:flex;align-items:center;gap:12px;flex:none}
   .back{color:var(--teal);font-weight:900;text-decoration:none;font-size:15px;white-space:nowrap}
   .back:hover{text-decoration:underline}
-  .titlebox{min-width:0}
   .kicker{font-size:11px;font-weight:800;letter-spacing:.22em;color:var(--teal)}
-  h1{font-size:clamp(20px,4.5vw,30px);margin:1px 0 0;color:var(--navy);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .timerbox{margin-left:auto;text-align:center;background:var(--panel);border:1.5px solid var(--border);border-radius:16px;padding:5px 16px;box-shadow:var(--shadow);flex:none}
-  .timerbox .t{font-size:clamp(24px,6vw,34px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
-  .timerbox .t.low{color:var(--coral)}
-  .timerbox .tl{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.12em}
-  .settings{display:flex;gap:8px;flex-wrap:wrap;flex:none}
-  .seg{display:flex;background:var(--panel);border:1.5px solid var(--border);border-radius:999px;padding:3px;box-shadow:var(--shadow)}
-  .seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:900;font-size:14px;padding:7px 13px;border-radius:999px;cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
-  .seg button.on{background:var(--teal);color:#fff}
-  .seg button:active{transform:scale(.94)}
-  .seg .lab{align-self:center;font-size:12px;font-weight:800;color:var(--muted);padding:0 4px 0 10px}
-  .scorebar{display:flex;align-items:center;gap:14px;flex:none;font-weight:900;font-size:16px}
-  .scorebar .ok{color:var(--teal)} .scorebar .ng{color:var(--coral)}
-  .scorebar .left{margin-left:auto;color:var(--muted);font-size:14px}
-  .bar{height:9px;background:var(--border);border-radius:99px;overflow:hidden;flex:none}
-  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--coral));transition:width .4s cubic-bezier(.34,1.56,.64,1)}
-  .card{flex:1;min-height:0;background:var(--panel);border:1.5px solid var(--border);border-radius:28px;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 14px 34px rgba(22,35,60,.10);cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
-  .card:active{transform:scale(.99)}
-  .pos{font-size:13px;font-weight:800;color:#fff;background:var(--teal);padding:4px 12px;border-radius:99px}
-  .q{font-size:clamp(40px,11vw,84px);font-weight:900;line-height:1.15;margin:14px 0 6px;overflow-wrap:anywhere}
-  .hint{color:var(--muted);font-weight:700;font-size:15px}
-  .a{font-size:clamp(34px,9vw,64px);font-weight:900;color:var(--coral);line-height:1.2;margin-top:10px;overflow-wrap:anywhere}
+  h1{font-size:clamp(20px,4.5vw,30px);margin:1px 0 0;color:var(--navy);line-height:1.15}
   .hidden{display:none!important}
-  .row{display:flex;gap:12px;flex:none}
-  .row button{flex:1;border:0;border-radius:20px;padding:18px 10px;font:inherit;font-weight:900;font-size:clamp(19px,5vw,26px);cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
-  .row button:active{transform:scale(.96)}
-  .row button:disabled{opacity:.35;cursor:default}
-  .btn-ok{background:var(--teal);color:#fff}
-  .btn-ng{background:var(--coral);color:#fff}
-  .btn-main{background:var(--navy);color:#fff}
-  @media (prefers-color-scheme:dark){.btn-main{background:var(--teal)}}
-  .controls{display:flex;gap:8px;flex:none}
-  .controls button{flex:1;border:1.5px solid var(--border);background:var(--panel);color:var(--text);border-radius:14px;padding:11px 6px;font:inherit;font-weight:900;font-size:15px;cursor:pointer;box-shadow:var(--shadow);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
-  .controls button:active{transform:scale(.95)}
-  .controls button:disabled{opacity:.35;cursor:default}
-  .overlay{position:fixed;inset:0;background:rgba(14,22,38,.55);display:grid;place-items:center;padding:20px;z-index:10}
-  .sheet{background:var(--panel);border-radius:26px;padding:28px 26px;max-width:440px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.3)}
-  .sheet h2{margin:0 0 6px;font-size:26px;color:var(--navy)}
-  .sheet .big{font-size:56px;font-weight:900;line-height:1.1;margin:10px 0 2px}
-  .sheet .stats{color:var(--muted);font-weight:800;line-height:1.8}
-  .sheet .btns{display:flex;flex-direction:column;gap:10px;margin-top:20px}
-  .sheet .btns button{border:0;border-radius:16px;padding:16px;font:inherit;font-weight:900;font-size:18px;cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
-  .sheet .btns button:active{transform:scale(.96)}
-  .btn-ghost{background:var(--bg);color:var(--text);border:1.5px solid var(--border)!important}
-  @media (max-height:560px){
-    .wrap{gap:7px;padding-top:8px}
-    h1{font-size:19px}.kicker{display:none}
-    .q{font-size:clamp(30px,9vh,54px);margin:8px 0 2px}
-    .a{font-size:clamp(26px,8vh,44px)}
-    .row button{padding:12px 8px}
-    .controls button{padding:8px 4px}
-    .seg button{padding:5px 10px;font-size:13px}
-  }
-
-  .modebar{display:flex;gap:8px;flex:none}
-  .modebar .seg{flex:1;justify-content:center}
-  .panel{background:var(--panel);border:1.5px solid var(--border);border-radius:20px;padding:14px;box-shadow:var(--shadow);flex:none}
-  .panel h2{margin:0 0 10px;font-size:18px;color:var(--navy)}
+  .panel{background:var(--panel);border:1.5px solid var(--border);border-radius:22px;padding:18px;box-shadow:var(--shadow);flex:none}
+  .panel h2{margin:0 0 4px;font-size:20px;color:var(--navy)}
+  .panel .sub{color:var(--muted);font-weight:700;font-size:14px;margin-bottom:12px;line-height:1.6}
   .formrow{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
   .field{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:var(--muted)}
   .field select,.field input{font:inherit;font-weight:900;font-size:17px;color:var(--text);background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:10px;min-width:76px}
   .field input{width:110px;text-align:center;letter-spacing:.3em}
-  .panel .go{border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:900;font-size:16px;background:var(--teal);color:#fff;cursor:pointer}
-  .msg{font-weight:800;color:var(--coral);min-height:1.4em;margin-top:8px;font-size:14px}
+  .go{border:0;border-radius:14px;padding:13px 24px;font:inherit;font-weight:900;font-size:17px;background:var(--teal);color:#fff;cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+  .go:active{transform:scale(.96)}
+  .go:disabled{opacity:.4;cursor:default}
+  .msg{font-weight:800;color:var(--coral);min-height:1.4em;margin-top:10px;font-size:14px}
+  .msg.ok{color:var(--teal)}
+  .switchrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .linkbtn{border:0;background:transparent;color:var(--teal);font:inherit;font-weight:900;cursor:pointer;padding:6px 2px;font-size:15px}
+  .linkbtn:hover{text-decoration:underline}
+  .seg{display:flex;background:var(--panel);border:1.5px solid var(--border);border-radius:999px;padding:3px;box-shadow:var(--shadow)}
+  .seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:900;font-size:14px;padding:7px 13px;border-radius:999px;cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+  .seg button.on{background:var(--teal);color:#fff}
+  .seg button:active{transform:scale(.94)}
+  .settings{display:flex;gap:8px;flex-wrap:wrap;flex:none;align-items:center}
   .solostats{display:flex;gap:14px;flex-wrap:wrap;font-weight:900;font-size:16px;align-items:center}
   .solostats .sync{margin-left:auto;font-size:12px;color:var(--muted)}
+  .bar{height:9px;background:var(--border);border-radius:99px;overflow:hidden;flex:none}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--coral));transition:width .4s cubic-bezier(.34,1.56,.64,1)}
+  .card{flex:1;min-height:0;background:var(--panel);border:1.5px solid var(--border);border-radius:28px;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 14px 34px rgba(22,35,60,.10);cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .35s cubic-bezier(.34,1.56,.64,1);overflow:auto}
+  .card:active{transform:scale(.99)}
+  .pos{font-size:13px;font-weight:800;color:#fff;background:var(--teal);padding:4px 12px;border-radius:99px}
+  .q{font-size:clamp(38px,10vw,76px);font-weight:900;line-height:1.15;margin:12px 0 6px;overflow-wrap:anywhere}
+  .hint{color:var(--muted);font-weight:700;font-size:15px}
+  .a{font-size:clamp(32px,8vw,56px);font-weight:900;color:var(--coral);line-height:1.2;margin-top:8px;overflow-wrap:anywhere}
+  .ex{font-size:clamp(16px,4vw,20px);font-weight:700;line-height:1.6;margin-top:12px}
+  .exja{color:var(--muted);font-weight:700;line-height:1.6;margin-top:4px;font-size:15px}
   .gradeRow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:none}
   .gradeRow button{border:0;border-radius:16px;padding:14px 4px;font:inherit;font-weight:900;font-size:clamp(15px,4vw,20px);cursor:pointer;color:#fff;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
   .gradeRow button:active{transform:scale(.95)}
   .gradeRow button:disabled{opacity:.35;cursor:default}
   .gradeRow small{display:block;font-size:12px;font-weight:800;opacity:.9;margin-top:2px}
   .g-again{background:var(--coral)} .g-hard{background:#e08a2e} .g-good{background:var(--teal)} .g-easy{background:#2e6fe4}
-  .teacherList{flex:1;min-height:0;overflow:auto;background:var(--panel);border:1.5px solid var(--border);border-radius:20px;padding:10px 14px;box-shadow:var(--shadow)}
-  .teacherList table{width:100%;border-collapse:collapse;font-weight:800;font-size:15px}
-  .teacherList th,.teacherList td{padding:8px 6px;border-bottom:1px solid var(--border);text-align:center}
-  .teacherList th{color:var(--muted);font-size:12px}
-  .linkbtn{border:0;background:transparent;color:var(--teal);font:inherit;font-weight:900;cursor:pointer;padding:6px}
+  .controls{display:flex;gap:8px;flex:none}
+  .controls button{flex:1;border:1.5px solid var(--border);background:var(--panel);color:var(--text);border-radius:14px;padding:11px 6px;font:inherit;font-weight:900;font-size:15px;cursor:pointer;box-shadow:var(--shadow);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+  .controls button:active{transform:scale(.95)}
+  .adminList{flex:1;min-height:0;overflow:auto;background:var(--panel);border:1.5px solid var(--border);border-radius:20px;padding:10px 14px;box-shadow:var(--shadow)}
+  .adminList table{width:100%;border-collapse:collapse;font-weight:800;font-size:15px}
+  .adminList th,.adminList td{padding:8px 6px;border-bottom:1px solid var(--border);text-align:center}
+  .adminList th{color:var(--muted);font-size:12px}
+  .adminList h3{margin:14px 0 6px;color:var(--navy);font-size:16px}
+  .summary{display:flex;gap:16px;flex-wrap:wrap;font-weight:900}
+  @media (max-height:560px){
+    .wrap{gap:7px;padding-top:8px}
+    h1{font-size:19px}.kicker{display:none}
+    .q{font-size:clamp(28px,9vh,50px);margin:8px 0 2px}
+    .a{font-size:clamp(24px,8vh,40px)}
+    .gradeRow button{padding:10px 4px}
+    .controls button{padding:8px 4px}
+    .panel{padding:12px}
+  }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -105,38 +85,55 @@
 <div class="wrap">
   <header>
     <a class="back" href="../">← トップ</a>
-    <div class="titlebox">
+    <div>
       <div class="kicker">SUNSHINE 3 · PROGRAM 7 · 70語</div>
-      <h1>フラッシュカード</h1>
+      <h1 id="pageTitle">単語カード</h1>
     </div>
-    <div class="timerbox"><div class="t" id="timer">--:--</div><div class="tl">TIME</div></div>
   </header>
 
-  <div class="modebar">
-    <div class="seg" id="modeSeg" role="group" aria-label="モード">
-      <button data-mode="solo" class="on">ひとりで復習</button>
-      <button data-mode="pair">ペア活動</button>
-      <button data-mode="teacher">先生用集計</button>
-    </div>
-  </div>
-
+  <!-- ログイン画面 -->
   <div class="panel" id="loginPanel">
-    <h2>ログイン（出席番号＋PIN）</h2>
+    <h2>ログイン</h2>
+    <div class="sub">学年・組・出席番号とPIN（4桁）でログイン。記録が残って、忘れる前に復習できます。名前は保存されません。</div>
     <div class="formrow">
       <label class="field">学年<select id="selGrade"><option>1</option><option>2</option><option selected>3</option></select></label>
       <label class="field">組<select id="selClass"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
       <label class="field">出席番号<select id="selNum"></select></label>
-      <label class="field">PIN（4桁）<input id="pin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"></label>
+      <label class="field">PIN（4桁）<input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"></label>
       <button class="go" id="btnLogin">ログイン</button>
     </div>
-    <div class="msg" id="loginMsg">初めての人は、PINを決めてログインすると登録されます。名前は保存されません。</div>
+    <div class="msg" id="loginMsg"></div>
+    <div class="switchrow">
+      <button class="linkbtn" id="toRegister">初めての人はこちら（新規登録）</button>
+      <button class="linkbtn" id="toAdmin" style="margin-left:auto">先生用管理画面</button>
+    </div>
   </div>
 
-  <div class="panel hidden" id="soloPanel">
+  <!-- 新規登録画面 -->
+  <div class="panel hidden" id="registerPanel">
+    <h2>新規登録</h2>
+    <div class="sub">自分の学年・組・出席番号を選んで、PIN（数字4桁）を決めてください。次回からはログイン画面で同じPINを入れます。PINは忘れないように。</div>
+    <div class="formrow">
+      <label class="field">学年<select id="rGrade"><option>1</option><option>2</option><option selected>3</option></select></label>
+      <label class="field">組<select id="rClass"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <label class="field">出席番号<select id="rNum"></select></label>
+      <label class="field">PIN（4桁）<input id="rPin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"></label>
+      <label class="field">PIN（確認）<input id="rPin2" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"></label>
+      <button class="go" id="btnRegister">登録する</button>
+    </div>
+    <div class="msg" id="registerMsg"></div>
+    <div class="switchrow">
+      <button class="linkbtn" id="toLogin">← ログイン画面にもどる</button>
+    </div>
+  </div>
+
+  <!-- 学習画面 -->
+  <div class="panel hidden" id="soloPanel" style="padding:12px 16px">
     <div class="solostats">
       <span id="who"></span>
       <span>今日の復習 <b id="dueCount">0</b> 枚</span>
       <span>新規 <b id="newCount">0</b> 枚</span>
+      <span>覚えた <b id="masteredCount">0</b> / 70</span>
       <label class="field" style="flex-direction:row;align-items:center">新規上限
         <select id="newLimit" style="min-width:64px;padding:6px"><option>5</option><option selected>10</option><option>15</option><option>20</option></select>
       </label>
@@ -145,88 +142,65 @@
     </div>
   </div>
 
-  <div class="panel hidden" id="teacherPanel">
-    <h2>先生用集計（番号のみ・名前なし）</h2>
+  <!-- 管理画面 -->
+  <div class="panel hidden" id="adminPanel">
+    <h2>管理画面（先生用）</h2>
+    <div class="sub">出席番号ごとの進み具合と、クラス全体の苦手単語が見られます。名前は保存されていません。</div>
     <div class="formrow">
-      <label class="field">学年<select id="tGrade"><option>1</option><option>2</option><option selected>3</option></select></label>
-      <label class="field">組<select id="tClass"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
-      <button class="go" id="btnTeacher">集計する</button>
+      <label class="field">学年<select id="aGrade"><option>1</option><option>2</option><option selected>3</option></select></label>
+      <label class="field">組<select id="aClass"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <button class="go" id="btnAdmin">集計する</button>
+      <button class="go hidden" id="btnCsv" style="background:var(--navy)">CSV保存</button>
+      <button class="linkbtn" id="adminBack" style="margin-left:auto">← ログイン画面にもどる</button>
     </div>
-    <div class="msg" id="teacherMsg"></div>
+    <div class="msg" id="adminMsg"></div>
+    <div class="summary" id="adminSummary"></div>
   </div>
-  <div class="teacherList hidden" id="teacherList"></div>
+  <div class="adminList hidden" id="adminList"></div>
 
-  <div class="settings" id="settings">
+  <div class="settings hidden" id="settings">
     <div class="seg" id="dirSeg" role="group" aria-label="出題方向">
       <button data-dir="ja-en" class="on">日本語 → 英語</button>
       <button data-dir="en-ja">英語 → 日本語</button>
     </div>
-    <div class="seg" id="timeSeg" role="group" aria-label="ラウンド時間">
-      <span class="lab">時間</span>
-      <button data-sec="60" class="on">60秒</button>
-      <button data-sec="90">90秒</button>
-      <button data-sec="120">120秒</button>
-      <button data-sec="0">なし</button>
-    </div>
   </div>
+  <div class="bar hidden" id="barWrap"><i id="fill"></i></div>
 
-  <div class="scorebar">
-    <span class="ok">○ <span id="okCount">0</span></span>
-    <span class="ng">× <span id="ngCount">0</span></span>
-    <span class="left" id="leftCount">残り 70 枚</span>
-  </div>
-  <div class="bar"><i id="fill"></i></div>
-
-  <div class="card" id="card" role="button" aria-label="カードをめくる">
-    <span class="pos" id="pos">ペアで使おう</span>
-    <div class="q" id="q">準備OK？</div>
-    <div class="hint" id="hint">出題者がカードを見せて、回答者が答える。タップで答え表示。</div>
+  <div class="card hidden" id="card" role="button" aria-label="カードをめくる">
+    <span class="pos" id="pos"></span>
+    <div class="q" id="q"></div>
+    <div class="hint" id="hint"></div>
     <div class="a hidden" id="a"></div>
+    <div class="ex hidden" id="ex"></div>
+    <div class="exja hidden" id="exja"></div>
   </div>
 
-  <div class="row" id="judgeRow">
-    <button class="btn-ng" id="btnNg" disabled>× まだ</button>
-    <button class="btn-ok" id="btnOk" disabled>○ できた</button>
-  </div>
   <div class="gradeRow hidden" id="gradeRow">
     <button class="g-again" data-q="again" disabled>もう一度<small></small></button>
     <button class="g-hard" data-q="hard" disabled>難しい<small></small></button>
     <button class="g-good" data-q="good" disabled>できた<small></small></button>
     <button class="g-easy" data-q="easy" disabled>簡単<small></small></button>
   </div>
-  <div class="row hidden" id="startRow">
-    <button class="btn-main" id="btnStart">スタート</button>
-  </div>
 
-  <div class="controls">
+  <div class="controls hidden" id="controls">
     <button id="btnSpeak">🔊 発音</button>
-    <button id="btnPause" disabled>一時停止</button>
-    <button id="btnStop" disabled>中止</button>
-    <button id="btnShuffle">シャッフル</button>
-  </div>
-</div>
-
-<div class="overlay hidden" id="result">
-  <div class="sheet">
-    <h2 id="resultTitle">結果</h2>
-    <div class="big" id="resultBig">0 / 0</div>
-    <div class="stats" id="resultStats"></div>
-    <div class="btns">
-      <button class="btn-main" id="btnSwap">交代して再挑戦</button>
-      <button class="btn-ok hidden" id="btnReview">×だけ復習する</button>
-      <button class="btn-ghost" id="btnClose">設定にもどる</button>
-    </div>
+    <button id="btnExample">例文を聞く</button>
   </div>
 </div>
 
 <script>
-const WORDS = [{"word": "quality", "pos": "名", "meaning": "質"}, {"word": "lift", "pos": "動", "meaning": "持ち上げる"}, {"word": "powerful", "pos": "形", "meaning": "強力な、たくましい"}, {"word": "vacuum cleaner", "pos": "名", "meaning": "電気掃除機"}, {"word": "wish", "pos": "動", "meaning": "～であればよいのに（と思う）"}, {"word": "wouldn't", "pos": "短", "meaning": "would notの短縮形"}, {"word": "abroad", "pos": "形", "meaning": "外国へ[に、で]"}, {"word": "band", "pos": "名", "meaning": "バンド、楽団"}, {"word": "belong", "pos": "動", "meaning": "属している、一員である"}, {"word": "belong to ～", "pos": "連", "meaning": "（～に）属する、（～の）一員である"}, {"word": "classroom", "pos": "名", "meaning": "教室"}, {"word": "dictionary", "pos": "名", "meaning": "辞書"}, {"word": "fever", "pos": "名", "meaning": "熱、発熱"}, {"word": "heater", "pos": "名", "meaning": "暖房器具、ヒーター"}, {"word": "musical", "pos": "名", "meaning": "ミュージカル"}, {"word": "rock", "pos": "名", "meaning": "ロック（ミュージック）"}, {"word": "shake", "pos": "動", "meaning": "振る、揺り動かす"}, {"word": "shake hands with ～", "pos": "連", "meaning": "～と握手する"}, {"word": "vocalist", "pos": "名", "meaning": "ボーカリスト、（バンドの）ボーカル"}, {"word": "AI", "pos": "名", "meaning": "人工知能"}, {"word": "ALS", "pos": "名", "meaning": "筋萎縮性側索硬化症"}, {"word": "around", "pos": "前", "meaning": "～の近くで[の]"}, {"word": "control", "pos": "動", "meaning": "制御する、操作する"}, {"word": "disease", "pos": "名", "meaning": "病気"}, {"word": "including", "pos": "前", "meaning": "～を含めて"}, {"word": "movement", "pos": "名", "meaning": "動き、動作"}, {"word": "muscle", "pos": "名", "meaning": "筋肉"}, {"word": "order", "pos": "名", "meaning": "注文"}, {"word": "patient", "pos": "名", "meaning": "患者"}, {"word": "these days", "pos": "連", "meaning": "近ごろは"}, {"word": "weak", "pos": "形", "meaning": "弱い"}, {"word": "come true", "pos": "連", "meaning": "実現する"}, {"word": "emotion", "pos": "名", "meaning": "感情"}, {"word": "far away", "pos": "連", "meaning": "はるか遠くに"}, {"word": "imagination", "pos": "名", "meaning": "想像（力）"}, {"word": "imagine", "pos": "動", "meaning": "想像する"}, {"word": "mask", "pos": "名", "meaning": "仮面"}, {"word": "probably", "pos": "副", "meaning": "たぶん、おそらく"}, {"word": "simple", "pos": "形", "meaning": "飾り気のない、単純な、簡素な"}, {"word": "take a class", "pos": "連", "meaning": "授業を受ける"}, {"word": "various", "pos": "形", "meaning": "さまざまな"}, {"word": "alone", "pos": "形", "meaning": "孤独な、たったひとりの"}, {"word": "certainly", "pos": "副", "meaning": "確かに"}, {"word": "connect", "pos": "動", "meaning": "つながる、親しくなる"}, {"word": "get along with ～", "pos": "連", "meaning": "～と仲よくやっていく"}, {"word": "inventor", "pos": "名", "meaning": "発明者、発明家"}, {"word": "itself", "pos": "代", "meaning": "それ自体、そのもの"}, {"word": "loneliness", "pos": "名", "meaning": "孤独、さびしさ"}, {"word": "no longer ～", "pos": "連", "meaning": "もはや～でない"}, {"word": "not ～ but …", "pos": "連", "meaning": "～ではなく…"}, {"word": "rather", "pos": "副", "meaning": "むしろ"}, {"word": "society", "pos": "名", "meaning": "社会"}, {"word": "take part in ～", "pos": "連", "meaning": "～に参加する"}, {"word": "much", "pos": "副", "meaning": "（形容詞、副詞の比較級を修飾して）ずっと、はるかに"}, {"word": "shrink", "pos": "動", "meaning": "縮ませる、減らす"}, {"word": "trash can", "pos": "名", "meaning": "くず入れ"}, {"word": "document", "pos": "名", "meaning": "（コンピュータの）ドキュメント、文書"}, {"word": "drive", "pos": "動", "meaning": "（車などを）運転する"}, {"word": "password", "pos": "名", "meaning": "パスワード、合言葉"}, {"word": "access", "pos": "名", "meaning": "（場所への）接近方法、交通手段"}, {"word": "against", "pos": "前", "meaning": "～に対抗して、反対して"}, {"word": "ball game tournament", "pos": "名", "meaning": "球技大会"}, {"word": "exhibition", "pos": "名", "meaning": "展覧会、展示会"}, {"word": "inter-class", "pos": "形", "meaning": "クラス対抗の"}, {"word": "introduction", "pos": "名", "meaning": "紹介"}, {"word": "last", "pos": "動", "meaning": "続く"}, {"word": "main", "pos": "形", "meaning": "おもな"}, {"word": "race", "pos": "名", "meaning": "競走、レース"}, {"word": "relay", "pos": "名", "meaning": "リレー競争"}, {"word": "several", "pos": "形", "meaning": "いくつかの、数個[人]の"}];
+const WORDS = [{"no": 1, "word": "quality", "pos": "名", "meaning": "質", "example": "Robots can improve our quality of life.", "example_ja": "ロボットは私たちの生活の質を向上させることができる。"}, {"no": 2, "word": "lift", "pos": "動", "meaning": "持ち上げる", "example": "The robot can lift heavy boxes.", "example_ja": "そのロボットは重い箱を持ち上げることができる。"}, {"no": 3, "word": "powerful", "pos": "形", "meaning": "強力な、たくましい", "example": "This robot is very powerful.", "example_ja": "このロボットはとても力強い。"}, {"no": 4, "word": "vacuum cleaner", "pos": "名", "meaning": "電気掃除機", "example": "If I were you, I would use a robot vacuum cleaner.", "example_ja": "もし私があなたなら、ロボット掃除機を使うのに。"}, {"no": 5, "word": "wish", "pos": "動", "meaning": "～であればよいのに（と思う）", "example": "I wish I had a robot.", "example_ja": "ロボットがいたらなあ。"}, {"no": 6, "word": "wouldn't", "pos": "短", "meaning": "would notの短縮形", "example": "If you had a robot, you wouldn't do anything.", "example_ja": "ロボットがいたら、あなたは何もしなくなるだろう。"}, {"no": 7, "word": "abroad", "pos": "形", "meaning": "外国へ[に、で]", "example": "If I had one million yen, I would travel abroad.", "example_ja": "100万円あったら、海外旅行をするのに。"}, {"no": 8, "word": "band", "pos": "名", "meaning": "バンド、楽団", "example": "My brother plays the guitar in a band.", "example_ja": "兄はバンドでギターを弾いている。"}, {"no": 9, "word": "belong", "pos": "動", "meaning": "属している、一員である", "example": "I belong to the soccer club.", "example_ja": "私はサッカー部に所属している。"}, {"no": 10, "word": "belong to ～", "pos": "連", "meaning": "（～に）属する、（～の）一員である", "example": "She belongs to the brass band club.", "example_ja": "彼女は吹奏楽部に所属している。"}, {"no": 11, "word": "classroom", "pos": "名", "meaning": "教室", "example": "Our classroom is on the third floor.", "example_ja": "私たちの教室は3階にある。"}, {"no": 12, "word": "dictionary", "pos": "名", "meaning": "辞書", "example": "If you don't know the word, use a dictionary.", "example_ja": "その単語が分からなければ、辞書を使いなさい。"}, {"no": 13, "word": "fever", "pos": "名", "meaning": "熱、発熱", "example": "I had a fever yesterday, so I stayed home.", "example_ja": "昨日熱があったので、家にいました。"}, {"no": 14, "word": "heater", "pos": "名", "meaning": "暖房器具、ヒーター", "example": "It's cold. Let's turn on the heater.", "example_ja": "寒い。ヒーターをつけよう。"}, {"no": 15, "word": "musical", "pos": "名", "meaning": "ミュージカル", "example": "We watched a famous musical in Tokyo.", "example_ja": "私たちは東京で有名なミュージカルを見ました。"}, {"no": 16, "word": "rock", "pos": "名", "meaning": "ロック（ミュージック）", "example": "He loves rock music.", "example_ja": "彼はロック音楽が大好きです。"}, {"no": 17, "word": "shake", "pos": "動", "meaning": "振る、揺り動かす", "example": "Shake the bottle well before you drink.", "example_ja": "飲む前によくボトルを振ってください。"}, {"no": 18, "word": "shake hands with ～", "pos": "連", "meaning": "～と握手する", "example": "The players shook hands with each other after the game.", "example_ja": "選手たちは試合の後、互いに握手をしました。"}, {"no": 19, "word": "vocalist", "pos": "名", "meaning": "ボーカリスト、（バンドの）ボーカル", "example": "She is the vocalist of our school band.", "example_ja": "彼女は私たちの学校のバンドのボーカルです。"}, {"no": 20, "word": "AI", "pos": "名", "meaning": "人工知能", "example": "AI can help sick people.", "example_ja": "AIは病気の人々を助けることができます。"}, {"no": 21, "word": "ALS", "pos": "名", "meaning": "筋萎縮性側索硬化症", "example": "He has ALS, but he can move his eyes.", "example_ja": "彼はALSですが、目を動かすことができます。"}, {"no": 22, "word": "around", "pos": "前", "meaning": "～の近くで[の]", "example": "There are many flowers around the school.", "example_ja": "学校の周りにはたくさんの花があります。"}, {"no": 23, "word": "control", "pos": "動", "meaning": "制御する、操作する", "example": "She can control the robot with her eyes.", "example_ja": "彼女は目でロボットを操作できます。"}, {"no": 24, "word": "disease", "pos": "名", "meaning": "病気", "example": "Doctors are working to cure the disease.", "example_ja": "医者はその病気を治すために働いています。"}, {"no": 25, "word": "including", "pos": "前", "meaning": "～を含めて", "example": "Ten students, including me, joined the club.", "example_ja": "私を含めて10人の生徒が部活に入りました。"}, {"no": 26, "word": "movement", "pos": "名", "meaning": "動き、動作", "example": "Every movement of the robot is quiet.", "example_ja": "ロボットの動きはどれも静かです。"}, {"no": 27, "word": "muscle", "pos": "名", "meaning": "筋肉", "example": "He doesn't have strong muscles, but he can use a computer.", "example_ja": "彼は強い筋肉はありませんが、コンピュータを使うことができます。"}, {"no": 28, "word": "order", "pos": "名", "meaning": "注文", "example": "The robot takes orders at the café.", "example_ja": "そのロボットはカフェで注文を受けます。"}, {"no": 29, "word": "patient", "pos": "名", "meaning": "患者", "example": "The robot helps patients in the hospital.", "example_ja": "そのロボットは病院で患者を助けています。"}, {"no": 30, "word": "these days", "pos": "連", "meaning": "近ごろは", "example": "These days, robots work in many places.", "example_ja": "近ごろ、ロボットは多くの場所で働いています。"}, {"no": 31, "word": "weak", "pos": "形", "meaning": "弱い", "example": "His body is weak, but his heart is strong.", "example_ja": "彼の体は弱いですが、心は強いです。"}, {"no": 32, "word": "come true", "pos": "連", "meaning": "実現する", "example": "If you work hard, your dream will come true.", "example_ja": "一生懸命がんばれば、夢は実現します。"}, {"no": 33, "word": "emotion", "pos": "名", "meaning": "感情", "example": "Robots cannot understand human emotions well.", "example_ja": "ロボットは人間の感情をうまく理解できません。"}, {"no": 34, "word": "far away", "pos": "連", "meaning": "はるか遠くに", "example": "My grandparents live far away from here.", "example_ja": "祖父母はここから遠く離れた所に住んでいます。"}, {"no": 35, "word": "imagination", "pos": "名", "meaning": "想像（力）", "example": "Use your imagination and write a story.", "example_ja": "想像力を使って物語を書きなさい。"}, {"no": 36, "word": "imagine", "pos": "動", "meaning": "想像する", "example": "Can you imagine life without the Internet?", "example_ja": "インターネットのない生活を想像できますか。"}, {"no": 37, "word": "mask", "pos": "名", "meaning": "仮面", "example": "He wore a mask at the festival.", "example_ja": "彼は祭りで仮面をつけました。"}, {"no": 38, "word": "probably", "pos": "副", "meaning": "たぶん、おそらく", "example": "It will probably rain tomorrow.", "example_ja": "明日はたぶん雨でしょう。"}, {"no": 39, "word": "simple", "pos": "形", "meaning": "飾り気のない、単純な、簡素な", "example": "This robot has a simple design.", "example_ja": "このロボットはシンプルなデザインです。"}, {"no": 40, "word": "take a class", "pos": "連", "meaning": "授業を受ける", "example": "I take an English class every Friday.", "example_ja": "私は毎週金曜日に英語の授業を受けています。"}, {"no": 41, "word": "various", "pos": "形", "meaning": "さまざまな", "example": "Various robots work at the station.", "example_ja": "さまざまなロボットが駅で働いています。"}, {"no": 42, "word": "alone", "pos": "形", "meaning": "孤独な、たったひとりの", "example": "He lives alone in a small house.", "example_ja": "彼は小さな家に一人で住んでいます。"}, {"no": 43, "word": "certainly", "pos": "副", "meaning": "確かに", "example": "Robots will certainly change our lives.", "example_ja": "ロボットは確かに私たちの生活を変えるでしょう。"}, {"no": 44, "word": "connect", "pos": "動", "meaning": "つながる、親しくなる", "example": "This robot connects people far away.", "example_ja": "このロボットは遠くの人々をつなぎます。"}, {"no": 45, "word": "get along with ～", "pos": "連", "meaning": "～と仲よくやっていく", "example": "She gets along well with her classmates.", "example_ja": "彼女はクラスメートと仲よくやっています。"}, {"no": 46, "word": "inventor", "pos": "名", "meaning": "発明者、発明家", "example": "Edison was a great inventor.", "example_ja": "エジソンは偉大な発明家でした。"}, {"no": 47, "word": "itself", "pos": "代", "meaning": "それ自体、そのもの", "example": "The robot can move by itself.", "example_ja": "そのロボットは自分で動くことができます。"}, {"no": 48, "word": "loneliness", "pos": "名", "meaning": "孤独、さびしさ", "example": "The robot helps people who feel loneliness.", "example_ja": "そのロボットは孤独を感じる人々を助けます。"}, {"no": 49, "word": "no longer ～", "pos": "連", "meaning": "もはや～でない", "example": "He can no longer walk by himself.", "example_ja": "彼はもはや一人で歩くことができません。"}, {"no": 50, "word": "not ～ but …", "pos": "連", "meaning": "～ではなく…", "example": "She is not a nurse but a doctor.", "example_ja": "彼女は看護師ではなく医者です。"}, {"no": 51, "word": "rather", "pos": "副", "meaning": "むしろ", "example": "I would rather stay home today.", "example_ja": "今日はむしろ家にいたいです。"}, {"no": 52, "word": "society", "pos": "名", "meaning": "社会", "example": "Robots will be important in our society.", "example_ja": "ロボットは私たちの社会で重要になるでしょう。"}, {"no": 53, "word": "take part in ～", "pos": "連", "meaning": "～に参加する", "example": "Many students took part in the contest.", "example_ja": "多くの生徒がそのコンテストに参加しました。"}, {"no": 54, "word": "much", "pos": "副", "meaning": "（形容詞、副詞の比較級を修飾して）ずっと、はるかに", "example": "This robot is much smaller than that one.", "example_ja": "このロボットはあのロボットよりずっと小さいです。"}, {"no": 55, "word": "shrink", "pos": "動", "meaning": "縮ませる、減らす", "example": "If I had a Shrink Ray, I would shrink the trash.", "example_ja": "スモールライトがあったら、ゴミを小さくするのに。"}, {"no": 56, "word": "trash can", "pos": "名", "meaning": "くず入れ", "example": "Put the paper in the trash can.", "example_ja": "その紙をくず入れに入れなさい。"}, {"no": 57, "word": "document", "pos": "名", "meaning": "（コンピュータの）ドキュメント、文書", "example": "Save the document on your computer.", "example_ja": "そのドキュメントをコンピュータに保存しなさい。"}, {"no": 58, "word": "drive", "pos": "動", "meaning": "（車などを）運転する", "example": "I wish I could drive a car.", "example_ja": "車が運転できたらなあ。"}, {"no": 59, "word": "password", "pos": "名", "meaning": "パスワード、合言葉", "example": "Don't tell your password to anyone.", "example_ja": "パスワードを誰にも教えてはいけません。"}, {"no": 60, "word": "access", "pos": "名", "meaning": "（場所への）接近方法、交通手段", "example": "This station has good access to the airport.", "example_ja": "この駅は空港への交通の便がよいです。"}, {"no": 61, "word": "against", "pos": "前", "meaning": "～に対抗して、反対して", "example": "Our team played against a strong team.", "example_ja": "私たちのチームは強いチームと対戦しました。"}, {"no": 62, "word": "ball game tournament", "pos": "名", "meaning": "球技大会", "example": "We won the ball game tournament.", "example_ja": "私たちは球技大会で優勝しました。"}, {"no": 63, "word": "exhibition", "pos": "名", "meaning": "展覧会、展示会", "example": "We saw a robot exhibition in Tokyo.", "example_ja": "私たちは東京でロボットの展示会を見ました。"}, {"no": 64, "word": "inter-class", "pos": "形", "meaning": "クラス対抗の", "example": "The inter-class relay is very exciting.", "example_ja": "クラス対抗リレーはとてもわくわくします。"}, {"no": 65, "word": "introduction", "pos": "名", "meaning": "紹介", "example": "Thank you for your kind introduction.", "example_ja": "すてきな紹介をありがとう。"}, {"no": 66, "word": "last", "pos": "動", "meaning": "続く", "example": "The festival lasts for three days.", "example_ja": "その祭りは3日間続きます。"}, {"no": 67, "word": "main", "pos": "形", "meaning": "おもな", "example": "The main character of the story is a robot.", "example_ja": "その物語の主人公はロボットです。"}, {"no": 68, "word": "race", "pos": "名", "meaning": "競走、レース", "example": "He won the 100-meter race.", "example_ja": "彼は100メートル競走で勝ちました。"}, {"no": 69, "word": "relay", "pos": "名", "meaning": "リレー競争", "example": "Our class won the relay.", "example_ja": "私たちのクラスはリレーで勝ちました。"}, {"no": 70, "word": "several", "pos": "形", "meaning": "いくつかの、数個[人]の", "example": "Several students use wheelchairs.", "example_ja": "何人かの生徒が車いすを使っています。"}];
 const $ = id => document.getElementById(id);
-let dir = "ja-en", roundSec = 60;
-let deck = [], idx = 0, ok = 0, ng = 0, ngList = [], revealed = false;
-let state = "setup";
-let remain = 0, timerId = null, lastTick = 0;
+const SB_URL = "https://synjoalefshehjlyxylx.supabase.co";
+const SB_KEY = "sb_publishable_1FYbeJHemduakQipLp1f8w_iJ0nBpce";
+let dir = "ja-en";
+let me = null, progress = {}, queue = [], revealed = false, doneToday = 0;
+let adminRows = [], adminLabel = "";
 
+for(const id of ["selNum", "rNum"]){
+  const sel = $(id);
+  for(let i = 1; i <= 45; i++){ const o = document.createElement("option"); o.textContent = i; sel.appendChild(o); }
+}
 function shuffled(list){
   const a = list.slice();
   for(let i = a.length - 1; i > 0; i--){
@@ -235,174 +209,8 @@ function shuffled(list){
   }
   return a;
 }
-function fmt(sec){
-  sec = Math.max(0, Math.ceil(sec));
-  return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
-}
-function current(){ return deck[idx] || null; }
-
-function render(){
-  const c = current();
-  $("okCount").textContent = ok;
-  $("ngCount").textContent = ng;
-  const total = deck.length || WORDS.length;
-  const done = ok + ng;
-  $("leftCount").textContent = state === "setup"
-    ? "全 " + WORDS.length + " 枚"
-    : "残り " + Math.max(0, total - done) + " 枚";
-  $("fill").style.width = (total ? (done / total) * 100 : 0) + "%";
-  const t = $("timer");
-  if(roundSec === 0){ t.textContent = "--:--"; t.classList.remove("low"); }
-  else{
-    t.textContent = fmt(state === "setup" ? roundSec : remain);
-    t.classList.toggle("low", state === "playing" && remain <= 10);
-  }
-  if(state === "setup"){
-    $("pos").textContent = "ペアで使おう";
-    $("q").textContent = "準備OK？";
-    $("hint").textContent = "出題者がカードを見せて、回答者が答える。タップで答え表示。";
-    $("a").classList.add("hidden");
-  }else if(c){
-    $("pos").textContent = c.pos + " · " + (idx + 1) + " / " + deck.length;
-    $("q").textContent = dir === "ja-en" ? c.meaning : c.word;
-    $("hint").textContent = revealed ? "" : "答えたらカードをタップ";
-    const a = $("a");
-    a.textContent = dir === "ja-en" ? c.word : c.meaning;
-    a.classList.toggle("hidden", !revealed);
-  }
-  const playing = state === "playing";
-  $("btnOk").disabled = !playing;
-  $("btnNg").disabled = !playing;
-  $("btnPause").disabled = !(playing || state === "paused");
-  $("btnPause").textContent = state === "paused" ? "再開" : "一時停止";
-  $("btnStop").disabled = !(playing || state === "paused");
-  $("judgeRow").classList.toggle("hidden", state === "setup");
-  $("startRow").classList.toggle("hidden", state !== "setup");
-  $("settings").style.opacity = state === "setup" ? "1" : ".45";
-  $("settings").style.pointerEvents = state === "setup" ? "auto" : "none";
-}
-
-function startRound(source){
-  deck = shuffled(source || WORDS);
-  idx = 0; ok = 0; ng = 0; ngList = []; revealed = false;
-  remain = roundSec;
-  state = "playing";
-  $("result").classList.add("hidden");
-  startTimer();
-  render();
-}
-function startTimer(){
-  stopTimer();
-  if(roundSec === 0) return;
-  lastTick = performance.now();
-  timerId = setInterval(() => {
-    const now = performance.now();
-    remain -= (now - lastTick) / 1000;
-    lastTick = now;
-    if(remain <= 0){ remain = 0; render(); finish("時間切れ！"); return; }
-    render();
-  }, 200);
-}
-function stopTimer(){ if(timerId){ clearInterval(timerId); timerId = null; } }
-
-function finish(title){
-  stopTimer();
-  state = "result";
-  const done = ok + ng;
-  const rate = done ? Math.round((ok / done) * 100) : 0;
-  $("resultTitle").textContent = title;
-  $("resultBig").textContent = ok + " / " + done;
-  $("resultStats").innerHTML =
-    "できた " + ok + " 枚 ・ まだ " + ng + " 枚<br>正答率 " + rate + "%" +
-    (roundSec ? " ・ " + roundSec + "秒ラウンド" : "");
-  $("btnReview").classList.toggle("hidden", ngList.length === 0);
-  if(ngList.length) $("btnReview").textContent = "×だけ復習する（" + ngList.length + "枚）";
-  $("result").classList.remove("hidden");
-  render();
-}
-function toSetup(){
-  stopTimer();
-  state = "setup"; deck = []; idx = 0; ok = 0; ng = 0; ngList = []; revealed = false;
-  $("result").classList.add("hidden");
-  render();
-}
-function judge(good){
-  if(state !== "playing") return;
-  const c = current(); if(!c) return;
-  if(good) ok++; else { ng++; ngList.push(c); }
-  idx++; revealed = false;
-  if(idx >= deck.length){ render(); finish("全部おわった！"); return; }
-  render();
-}
-function speak(){
-  const c = current();
-  const text = c ? c.word : "flash cards";
-  try{
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text.replace(/[～…]/g, " "));
-    u.lang = "en-US"; u.rate = 0.9;
-    speechSynthesis.speak(u);
-  }catch(e){}
-}
-
-$("card").addEventListener("click", () => {
-  if(state === "playing"){ revealed = !revealed; render(); }
-});
-$("btnOk").addEventListener("click", () => judge(true));
-$("btnNg").addEventListener("click", () => judge(false));
-$("btnStart").addEventListener("click", () => startRound());
-$("btnSwap").addEventListener("click", () => startRound());
-$("btnReview").addEventListener("click", () => startRound(ngList.slice()));
-$("btnClose").addEventListener("click", toSetup);
-$("btnSpeak").addEventListener("click", speak);
-$("btnShuffle").addEventListener("click", () => {
-  if(state === "playing" || state === "paused"){
-    const rest = shuffled(deck.slice(idx));
-    deck = deck.slice(0, idx).concat(rest);
-    revealed = false; render();
-  }
-});
-$("btnPause").addEventListener("click", () => {
-  if(state === "playing"){ state = "paused"; stopTimer(); render(); }
-  else if(state === "paused"){ state = "playing"; startTimer(); render(); }
-});
-$("btnStop").addEventListener("click", toSetup);
-$("dirSeg").addEventListener("click", e => {
-  const b = e.target.closest("button"); if(!b || state !== "setup") return;
-  dir = b.dataset.dir;
-  [...$("dirSeg").children].forEach(x => x.classList.toggle("on", x === b));
-});
-$("timeSeg").addEventListener("click", e => {
-  const b = e.target.closest("button"); if(!b || state !== "setup") return;
-  roundSec = Number(b.dataset.sec);
-  [...$("timeSeg").querySelectorAll("button")].forEach(x => x.classList.toggle("on", x === b));
-  render();
-});
-document.addEventListener("keydown", e => {
-  if(state === "playing"){
-    if(e.key === " " || e.key === "Enter"){ e.preventDefault(); revealed = !revealed; render(); }
-    if(e.key === "ArrowRight") judge(true);
-    if(e.key === "ArrowLeft") judge(false);
-  }
-  if(e.key === "Escape" && (state === "playing" || state === "paused")) $("btnPause").click();
-});
-render();
-
-/* ===== ひとりで復習（Anki式 SM-2）＋先生用集計 ===== */
-const SB_URL = "https://synjoalefshehjlyxylx.supabase.co";
-const SB_KEY = "sb_publishable_1FYbeJHemduakQipLp1f8w_iJ0nBpce";
-let mode = "solo";
-let me = null;               // {id, class_label, student_number}
-let progress = {};           // word -> row
-let queue = [];              // [{card, row|null, isNew}]
-let soloRevealed = false, soloDone = 0;
-
-const numSel = $("selNum");
-for(let i = 1; i <= 45; i++){ const o = document.createElement("option"); o.textContent = i; numSel.appendChild(o); }
-
 function todayStr(d){ d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
 function addDays(n){ const d = new Date(); d.setDate(d.getDate() + n); return todayStr(d); }
-
 async function sha256(text){
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
@@ -411,10 +219,8 @@ async function sb(path, opts){
   opts = opts || {};
   const res = await fetch(SB_URL + "/rest/v1/" + path, {
     method: opts.method || "GET",
-    headers: Object.assign({
-      "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY,
-      "Content-Type": "application/json"
-    }, opts.headers || {}),
+    headers: Object.assign({"apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY,
+      "Content-Type": "application/json"}, opts.headers || {}),
     body: opts.body ? JSON.stringify(opts.body) : undefined
   });
   if(!res.ok) throw new Error("HTTP " + res.status);
@@ -422,23 +228,43 @@ async function sb(path, opts){
   return t ? JSON.parse(t) : null;
 }
 
-/* SM-2（Anki式の ease 調整） */
+/* ===== 画面切り替え ===== */
+function show(screen){
+  $("loginPanel").classList.toggle("hidden", screen !== "login");
+  $("registerPanel").classList.toggle("hidden", screen !== "register");
+  $("adminPanel").classList.toggle("hidden", screen !== "admin");
+  if(screen !== "admin") $("adminList").classList.add("hidden");
+  const study = screen === "study";
+  $("soloPanel").classList.toggle("hidden", !study);
+  $("settings").classList.toggle("hidden", !study);
+  $("barWrap").classList.toggle("hidden", !study);
+  $("card").classList.toggle("hidden", !study);
+  $("gradeRow").classList.toggle("hidden", !study);
+  $("controls").classList.toggle("hidden", !study);
+  $("pageTitle").textContent =
+    screen === "admin" ? "管理画面" : screen === "register" ? "新規登録" : "単語カード";
+}
+$("toRegister").addEventListener("click", () => { $("registerMsg").textContent = ""; show("register"); });
+$("toLogin").addEventListener("click", () => show("login"));
+$("toAdmin").addEventListener("click", () => show("admin"));
+$("adminBack").addEventListener("click", () => show("login"));
+
+/* ===== SM-2（Anki式） ===== */
 function sm2(row, q){
   let ef = row ? Number(row.ease_factor) : 2.5;
   let reps = row ? row.repetitions : 0;
   let lapses = row ? row.lapses : 0;
   const prev = row ? Number(row.interval_days) : 0;
   let interval;
-  if(q === "again"){
-    ef -= 0.20; lapses += 1; reps = 0; interval = 1;
-  }else if(q === "hard"){
+  if(q === "again"){ ef -= 0.20; lapses += 1; reps = 0; interval = 1; }
+  else if(q === "hard"){
     ef -= 0.15;
     interval = reps === 0 ? 1 : reps === 1 ? 3 : Math.max(1, Math.round(prev * 1.2));
     reps += 1;
   }else if(q === "good"){
     interval = reps === 0 ? 1 : reps === 1 ? 6 : Math.round(prev * ef);
     reps += 1;
-  }else{ // easy
+  }else{
     ef += 0.15;
     interval = reps === 0 ? 4 : reps === 1 ? 8 : Math.round(prev * ef * 1.3);
     reps += 1;
@@ -450,15 +276,14 @@ function sm2(row, q){
           updated_at: new Date().toISOString()};
 }
 function intervalLabel(row, q){
-  const r = sm2(row, q);
-  return q === "again" ? "今日もう一度" : r.interval_days + "日後";
+  return q === "again" ? "今日もう一度" : sm2(row, q).interval_days + "日後";
 }
 
+/* ===== 同期（オフライン保存） ===== */
 function pendingKey(){ return "fc_pending_" + (me ? me.id : "none"); }
 function loadPending(){ try{ return JSON.parse(localStorage.getItem(pendingKey()) || "[]"); }catch(e){ return []; } }
 function savePending(list){ localStorage.setItem(pendingKey(), JSON.stringify(list)); }
 function setSync(text){ $("syncState").textContent = text; }
-
 async function upsertProgress(row){
   await sb("flashcard_progress?on_conflict=user_id,word", {
     method: "POST", body: [row],
@@ -474,54 +299,65 @@ async function syncPending(){
   savePending(rest);
   setSync(rest.length ? "未同期 " + rest.length + " 件（端末に保存中）" : "同期済み");
 }
+window.addEventListener("online", () => { if(me) syncPending(); });
 
+/* ===== 学習 ===== */
 function buildQueue(){
   const today = todayStr();
   const due = [], fresh = [];
+  let mastered = 0;
   for(const c of WORDS){
     const row = progress[c.word];
     if(!row) fresh.push({card: c, row: null, isNew: true});
-    else if(row.due_date && row.due_date <= today) due.push({card: c, row: row, isNew: false});
+    else{
+      if(Number(row.interval_days) >= 21) mastered++;
+      if(row.due_date && row.due_date <= today) due.push({card: c, row: row, isNew: false});
+    }
   }
   due.sort((a,b) => (a.row.due_date < b.row.due_date ? -1 : 1));
   const limit = Number($("newLimit").value);
   queue = due.concat(shuffled(fresh).slice(0, limit));
-  soloDone = 0; soloRevealed = false;
+  doneToday = 0; revealed = false;
   $("dueCount").textContent = due.length;
   $("newCount").textContent = Math.min(limit, fresh.length);
-  renderSolo();
+  $("masteredCount").textContent = mastered;
+  renderCard();
 }
-function renderSolo(){
+function renderCard(){
   const item = queue[0];
   document.querySelectorAll("#gradeRow button").forEach(b => {
-    b.disabled = !item || !soloRevealed;
+    b.disabled = !item || !revealed;
     if(item) b.querySelector("small").textContent = intervalLabel(item.row, b.dataset.q);
   });
-  if(!me) return;
+  const total = doneToday + queue.length;
+  $("fill").style.width = (total ? (doneToday / total) * 100 : 100) + "%";
   if(!item){
     $("pos").textContent = "今日の分はおわり";
     $("q").textContent = "🎉";
-    $("hint").textContent = soloDone ? soloDone + " 枚やりました。明日また復習しよう。" : "今日の復習はありません。";
-    $("a").classList.add("hidden");
+    $("hint").textContent = doneToday ? doneToday + " 枚やりました。明日また復習しよう。" : "今日の復習はありません。";
+    $("a").classList.add("hidden"); $("ex").classList.add("hidden"); $("exja").classList.add("hidden");
     return;
   }
   const c = item.card;
   $("pos").textContent = c.pos + (item.isNew ? " · 新規" : " · 復習") + " · 残り " + queue.length + " 枚";
   $("q").textContent = dir === "ja-en" ? c.meaning : c.word;
-  $("hint").textContent = soloRevealed ? "どれくらい覚えてた？" : "答えたらカードをタップ";
+  $("hint").textContent = revealed ? "どれくらい覚えてた？" : "答えたらカードをタップ";
   const a = $("a");
   a.textContent = dir === "ja-en" ? c.word : c.meaning;
-  a.classList.toggle("hidden", !soloRevealed);
+  a.classList.toggle("hidden", !revealed);
+  $("ex").textContent = c.example || "";
+  $("exja").textContent = c.example_ja || "";
+  $("ex").classList.toggle("hidden", !revealed || !c.example);
+  $("exja").classList.toggle("hidden", !revealed || !c.example_ja);
 }
 async function grade(q){
   const item = queue.shift();
   if(!item) return;
-  const next = sm2(item.row, q);
-  const row = Object.assign({user_id: me.id, word: item.card.word}, next);
+  const row = Object.assign({user_id: me.id, word: item.card.word}, sm2(item.row, q));
   progress[item.card.word] = row;
-  soloDone++; soloRevealed = false;
+  doneToday++; revealed = false;
   if(q === "again") queue.push({card: item.card, row: row, isNew: false});
-  renderSolo();
+  renderCard();
   try{ await upsertProgress(row); setSync("同期済み"); }
   catch(e){
     const list = loadPending().filter(r => r.word !== row.word);
@@ -529,130 +365,174 @@ async function grade(q){
     setSync("オフライン保存中（未同期 " + list.length + " 件）");
   }
 }
+document.querySelectorAll("#gradeRow button").forEach(b =>
+  b.addEventListener("click", () => grade(b.dataset.q)));
+$("card").addEventListener("click", () => {
+  if(me && queue.length){ revealed = !revealed; renderCard(); }
+});
+$("dirSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  dir = b.dataset.dir;
+  [...$("dirSeg").children].forEach(x => x.classList.toggle("on", x === b));
+  revealed = false; renderCard();
+});
+$("newLimit").addEventListener("change", () => { if(me) buildQueue(); });
+function speak(text){
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text).replace(/[～…]/g, " "));
+    u.lang = "en-US"; u.rate = 0.9;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+$("btnSpeak").addEventListener("click", () => { if(queue[0]) speak(queue[0].card.word); });
+$("btnExample").addEventListener("click", () => { if(queue[0]) speak(queue[0].card.example); });
 
+/* ===== ログイン・登録 ===== */
+async function enterStudy(user){
+  me = user;
+  const rows = await sb("flashcard_progress?user_id=eq." + me.id + "&select=*");
+  progress = {};
+  rows.forEach(r => progress[r.word] = r);
+  $("who").textContent = me.class_label + " " + me.student_number + "番";
+  show("study");
+  await syncPending();
+  buildQueue();
+}
+async function findUser(label, num){
+  const found = await sb("flashcard_users?class_label=eq." + encodeURIComponent(label) +
+    "&student_number=eq." + num + "&select=id,class_label,student_number,pin_hash");
+  return found.length ? found[0] : null;
+}
 async function login(){
   const pin = $("pin").value.trim();
   const msg = $("loginMsg");
+  msg.classList.remove("ok");
   if(!/^\d{4}$/.test(pin)){ msg.textContent = "PINは数字4桁で入れてください。"; return; }
   const label = $("selGrade").value + "年" + $("selClass").value + "組";
-  const num = Number(numSel.value);
+  const num = Number($("selNum").value);
   msg.textContent = "確認中…";
   try{
     const hash = await sha256(label + ":" + num + ":" + pin);
-    const found = await sb("flashcard_users?class_label=eq." + encodeURIComponent(label) +
-      "&student_number=eq." + num + "&select=id,class_label,student_number,pin_hash");
-    if(found.length){
-      if(found[0].pin_hash !== hash){ msg.textContent = "PINが違います。"; return; }
-      me = found[0];
-    }else{
-      if(!confirm(label + " " + num + "番で新しく登録しますか？\nPINは忘れないようにしてください。"))
-        { msg.textContent = "登録をやめました。"; return; }
-      const created = await sb("flashcard_users", {
-        method: "POST",
-        body: [{class_label: label, student_number: num, pin_hash: hash}],
-        headers: {"Prefer": "return=representation"}
-      });
-      me = created[0];
-      msg.textContent = "登録しました。";
-    }
-    const rows = await sb("flashcard_progress?user_id=eq." + me.id + "&select=*");
-    progress = {};
-    rows.forEach(r => progress[r.word] = r);
-    $("who").textContent = me.class_label + " " + me.student_number + "番";
-    $("loginPanel").classList.add("hidden");
-    $("soloPanel").classList.remove("hidden");
-    await syncPending();
-    buildQueue();
+    const user = await findUser(label, num);
+    if(!user){ msg.textContent = "まだ登録されていません。下の「新規登録」から登録してください。"; return; }
+    if(user.pin_hash !== hash){ msg.textContent = "PINが違います。"; return; }
+    msg.textContent = "";
+    await enterStudy(user);
   }catch(e){
     msg.textContent = "接続できませんでした（" + e.message + "）。通信を確認してもう一度どうぞ。";
   }
 }
+async function register(){
+  const pin = $("rPin").value.trim(), pin2 = $("rPin2").value.trim();
+  const msg = $("registerMsg");
+  msg.classList.remove("ok");
+  if(!/^\d{4}$/.test(pin)){ msg.textContent = "PINは数字4桁で入れてください。"; return; }
+  if(pin !== pin2){ msg.textContent = "確認用PINが一致しません。もう一度入れてください。"; return; }
+  const label = $("rGrade").value + "年" + $("rClass").value + "組";
+  const num = Number($("rNum").value);
+  msg.textContent = "登録中…";
+  try{
+    const existing = await findUser(label, num);
+    if(existing){ msg.textContent = label + " " + num + "番はすでに登録されています。ログイン画面からどうぞ。"; return; }
+    const hash = await sha256(label + ":" + num + ":" + pin);
+    const created = await sb("flashcard_users", {
+      method: "POST",
+      body: [{class_label: label, student_number: num, pin_hash: hash}],
+      headers: {"Prefer": "return=representation"}
+    });
+    msg.textContent = "";
+    $("rPin").value = ""; $("rPin2").value = "";
+    await enterStudy(created[0]);
+  }catch(e){
+    msg.textContent = "登録できませんでした（" + e.message + "）。通信を確認してもう一度どうぞ。";
+  }
+}
 $("btnLogin").addEventListener("click", login);
+$("btnRegister").addEventListener("click", register);
 $("pin").addEventListener("keydown", e => { if(e.key === "Enter") login(); });
+$("rPin2").addEventListener("keydown", e => { if(e.key === "Enter") register(); });
 $("btnLogout").addEventListener("click", () => {
   me = null; progress = {}; queue = [];
-  $("soloPanel").classList.add("hidden");
-  $("loginPanel").classList.remove("hidden");
   $("pin").value = "";
-  $("pos").textContent = "ログインしよう";
-  $("q").textContent = "準備OK？";
-  $("hint").textContent = "学年・組・出席番号とPINでログイン。";
-  $("a").classList.add("hidden");
+  $("loginMsg").textContent = "";
+  show("login");
 });
-$("newLimit").addEventListener("change", () => { if(me) buildQueue(); });
-document.querySelectorAll("#gradeRow button").forEach(b =>
-  b.addEventListener("click", () => grade(b.dataset.q)));
-window.addEventListener("online", () => { if(me) syncPending(); });
 
-async function teacher(){
-  const label = $("tGrade").value + "年" + $("tClass").value + "組";
-  const msg = $("teacherMsg"), box = $("teacherList");
+/* ===== 管理画面 ===== */
+async function admin(){
+  adminLabel = $("aGrade").value + "年" + $("aClass").value + "組";
+  const msg = $("adminMsg"), box = $("adminList");
+  msg.classList.remove("ok");
   msg.textContent = "集計中…";
+  $("adminSummary").innerHTML = "";
   try{
-    const users = await sb("flashcard_users?class_label=eq." + encodeURIComponent(label) +
-      "&select=id,student_number&order=student_number");
-    if(!users.length){ msg.textContent = label + " の登録はまだありません。"; box.classList.add("hidden"); return; }
+    const users = await sb("flashcard_users?class_label=eq." + encodeURIComponent(adminLabel) +
+      "&select=id,student_number,created_at&order=student_number");
+    if(!users.length){
+      msg.textContent = adminLabel + " の登録はまだありません。";
+      box.classList.add("hidden"); $("btnCsv").classList.add("hidden");
+      return;
+    }
     const ids = users.map(u => u.id).join(",");
-    const rows = await sb("flashcard_progress?user_id=in.(" + ids + ")&select=user_id,interval_days,due_date");
+    const rows = await sb("flashcard_progress?user_id=in.(" + ids + ")" +
+      "&select=user_id,word,interval_days,due_date,lapses,last_reviewed_at");
     const today = todayStr();
     const agg = {};
-    users.forEach(u => agg[u.id] = {num: u.student_number, mastered: 0, learning: 0, overdue: 0});
+    users.forEach(u => agg[u.id] = {num: u.student_number, created: (u.created_at || "").slice(0,10),
+      mastered: 0, learning: 0, overdue: 0, last: ""});
+    const wordAgg = {};
     rows.forEach(r => {
       const a = agg[r.user_id]; if(!a) return;
       if(Number(r.interval_days) >= 21) a.mastered++; else a.learning++;
       if(r.due_date && r.due_date <= today) a.overdue++;
+      const d = (r.last_reviewed_at || "").slice(0,10);
+      if(d > a.last) a.last = d;
+      const w = wordAgg[r.word] || (wordAgg[r.word] = {word: r.word, lapses: 0, learners: 0});
+      w.lapses += r.lapses || 0; w.learners++;
     });
-    let html = "<table><tr><th>番号</th><th>覚えた<br>(21日以上)</th><th>学習中</th><th>今日の<br>期限到来</th></tr>";
-    users.forEach(u => { const a = agg[u.id];
-      html += "<tr><td>" + a.num + "</td><td>" + a.mastered + "</td><td>" + a.learning + "</td><td>" + a.overdue + "</td></tr>"; });
-    box.innerHTML = html + "</table>";
+    adminRows = users.map(u => agg[u.id]);
+    const totalMastered = adminRows.reduce((s,a) => s + a.mastered, 0);
+    const active = adminRows.filter(a => a.last >= addDays(-7)).length;
+    $("adminSummary").innerHTML =
+      "<span>登録 " + users.length + " 人</span>" +
+      "<span>覚えた合計 " + totalMastered + " 語</span>" +
+      "<span>直近7日に学習 " + active + " 人</span>";
+    let html = "<table><tr><th>番号</th><th>覚えた<br>(21日以上)</th><th>学習中</th><th>今日の<br>期限到来</th><th>最終学習日</th><th>登録日</th></tr>";
+    adminRows.forEach(a => {
+      html += "<tr><td>" + a.num + "</td><td>" + a.mastered + "</td><td>" + a.learning +
+        "</td><td>" + a.overdue + "</td><td>" + (a.last || "—") + "</td><td>" + a.created + "</td></tr>";
+    });
+    html += "</table>";
+    const hard = Object.values(wordAgg).filter(w => w.lapses > 0)
+      .sort((a,b) => b.lapses - a.lapses).slice(0, 10);
+    if(hard.length){
+      html += "<h3>苦手単語ランキング（「もう一度」の合計）</h3><table><tr><th>単語</th><th>もう一度</th><th>学習した人数</th></tr>";
+      hard.forEach(w => { html += "<tr><td>" + w.word + "</td><td>" + w.lapses + "</td><td>" + w.learners + "</td></tr>"; });
+      html += "</table>";
+    }
+    box.innerHTML = html;
     box.classList.remove("hidden");
-    msg.textContent = label + "：" + users.length + " 人登録";
+    $("btnCsv").classList.remove("hidden");
+    msg.textContent = "";
   }catch(e){
     msg.textContent = "集計できませんでした（" + e.message + "）。";
   }
 }
-$("btnTeacher").addEventListener("click", teacher);
+$("btnAdmin").addEventListener("click", admin);
+$("btnCsv").addEventListener("click", () => {
+  const head = "クラス,番号,覚えた,学習中,今日の期限到来,最終学習日,登録日\n";
+  const body = adminRows.map(a =>
+    [adminLabel, a.num, a.mastered, a.learning, a.overdue, a.last, a.created].join(",")).join("\n");
+  const blob = new Blob(["\ufeff" + head + body], {type: "text/csv"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "単語カード集計_" + adminLabel + "_" + todayStr() + ".csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
 
-function setMode(next){
-  mode = next;
-  [...$("modeSeg").children].forEach(x => x.classList.toggle("on", x.dataset.mode === mode));
-  const pair = mode === "pair", solo = mode === "solo", teach = mode === "teacher";
-  $("settings").classList.toggle("hidden", teach);
-  $("timeSeg").classList.toggle("hidden", !pair);
-  document.querySelector(".scorebar").classList.toggle("hidden", !pair);
-  document.querySelector(".bar").classList.toggle("hidden", !pair);
-  document.querySelector(".timerbox").classList.toggle("hidden", !pair);
-  $("judgeRow").classList.toggle("hidden", !pair || state === "setup");
-  $("startRow").classList.toggle("hidden", !pair || state !== "setup");
-  document.querySelector(".controls").classList.toggle("hidden", teach);
-  $("gradeRow").classList.toggle("hidden", !solo || !me);
-  $("loginPanel").classList.toggle("hidden", !solo || !!me);
-  $("soloPanel").classList.toggle("hidden", !solo || !me);
-  $("teacherPanel").classList.toggle("hidden", !teach);
-  if(!teach) $("teacherList").classList.add("hidden");
-  $("card").classList.toggle("hidden", teach);
-  if(pair) render();
-  if(solo && me) renderSolo();
-  if(solo && !me){
-    $("pos").textContent = "ログインしよう";
-    $("q").textContent = "準備OK？";
-    $("hint").textContent = "学年・組・出席番号とPINでログイン。記録が残って、忘れる前に復習できます。";
-    $("a").classList.add("hidden");
-  }
-}
-$("modeSeg").addEventListener("click", e => {
-  const b = e.target.closest("button"); if(b) setMode(b.dataset.mode);
-});
-/* soloではカードタップで答え表示、方向切替はsettingsを流用 */
-$("card").addEventListener("click", () => {
-  if(mode === "solo" && me && queue.length){ soloRevealed = !soloRevealed; renderSolo(); }
-});
-$("dirSeg").addEventListener("click", () => {
-  if(mode === "solo" && me) renderSolo();
-});
-setMode("solo");
-
+show("login");
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
 <script src="../assets/site-motion.js"></script>
