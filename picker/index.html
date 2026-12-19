@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><title>ランダム指名・ペア分け | 英語学習サイト</title>
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ランダム指名">
+<style>
+:root{--bg:#f6f8fc;--panel:#fff;--text:#16233c;--muted:#5d6d87;--border:#dde6f2;--navy:#1f3864;--teal:#0e7c7b;--coral:#e4572e;--shadow:0 8px 24px rgba(22,35,60,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1626;--panel:#182338;--text:#edf2fb;--muted:#a3b1c7;--border:#2a3a57;--navy:#e6efff}}
+*{box-sizing:border-box}body{margin:0;font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","UD デジタル 教科書体",sans-serif;background:radial-gradient(900px 420px at 85% -10%,rgba(14,124,123,.12),transparent 60%),radial-gradient(800px 400px at 0% 0%,rgba(228,87,46,.10),transparent 55%),var(--bg);color:var(--text)}
+.wrap{max-width:980px;margin:0 auto;padding:20px 18px 28px;min-height:100dvh;display:flex;flex-direction:column}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.22em;color:var(--teal)}
+h1{font-size:clamp(28px,5vw,42px);margin:6px 0 4px;color:var(--navy)} .sub{color:var(--muted);font-weight:700;font-size:14px}
+.tabs{display:flex;gap:8px;margin:18px 0 12px}.tab{flex:1;padding:12px;border-radius:14px;border:1.5px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-weight:800;font-size:17px;cursor:pointer}.tab[aria-selected=true]{background:var(--coral);border-color:var(--coral);color:#fff}
+.stage{flex:1;background:var(--panel);border:1.5px solid var(--border);border-radius:24px;box-shadow:var(--shadow);display:grid;place-items:center;padding:20px;text-align:center;min-height:300px}
+#big{font-size:clamp(110px,26vw,230px);font-weight:900;line-height:1;color:var(--navy)} #big small{font-size:.28em;color:var(--muted)}
+#hint{color:var(--muted);font-weight:700;margin-top:8px}
+#groups{display:none;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;width:100%}
+.group{border:1.5px solid var(--border);border-radius:16px;padding:12px;background:var(--bg)} .group b{color:var(--teal);font-size:13px;letter-spacing:.08em}.group div{font-size:30px;font-weight:900;margin-top:4px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+button.act{padding:14px 26px;border-radius:16px;border:0;background:var(--coral);color:#fff;font:inherit;font-weight:900;font-size:19px;cursor:pointer;flex:1;min-width:180px}
+button.sub2{padding:13px 18px;border-radius:16px;border:1.5px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-weight:800;cursor:pointer}
+label{font-weight:800;color:var(--muted);font-size:14px} input,select{font:inherit;font-weight:800;padding:10px;border-radius:12px;border:1.5px solid var(--border);background:var(--panel);color:var(--text);width:76px}
+details{margin-top:14px;background:var(--panel);border:1.5px solid var(--border);border-radius:16px;padding:12px 16px}summary{font-weight:800;cursor:pointer}
+#nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.num{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-weight:800;cursor:pointer}.num.off{opacity:.32;text-decoration:line-through}.num.done{border-color:var(--teal);color:var(--teal)}
+#history{color:var(--muted);font-weight:700;font-size:14px;margin-top:10px;min-height:20px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+button{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}button:active{transform:scale(.96)}
+.back{display:inline-block;margin-bottom:10px;color:var(--teal);font-weight:900;text-decoration:none;font-size:15px}.back:hover{text-decoration:underline}
+</style></head><body><div class="wrap">
+<a class="back" href="../">← トップ</a>
+<div class="kicker">TEACHER TOOL</div><h1>ランダム指名・ペア分け</h1>
+<div class="sub">出席番号だけ。全員が1回当たるまで、同じ番号は出ません。</div>
+<div class="tabs" role="tablist"><button class="tab" id="tabPick" aria-selected="true">ランダム指名</button><button class="tab" id="tabGroup" aria-selected="false">ペア／グループ分け</button></div>
+<div class="stage"><div id="pickView"><div id="big">?</div><div id="hint">「選ぶ」を押してください</div></div><div id="groups"></div></div>
+<div class="controls">
+<button class="act" id="mainBtn">選ぶ</button>
+<label>人数 <input id="count" type="number" min="2" max="60" value="35"></label>
+<label id="sizeWrap" hidden>1組 <select id="size"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select> 人</label>
+<button class="sub2" id="reset">リセット</button>
+</div>
+<div id="history"></div>
+<details><summary>欠席・除外する番号（タップで除外）</summary><div id="nums"></div></details>
+</div><script>
+const $=id=>document.getElementById(id);
+let mode='pick',excluded=new Set(JSON.parse(localStorage.getItem('pickerExcluded')||'[]')),picked=[];
+$('count').value=localStorage.getItem('pickerCount')||35;
+const pool=()=>Array.from({length:+$('count').value},(_,i)=>i+1).filter(n=>!excluded.has(n));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function renderNums(){$('nums').innerHTML=Array.from({length:+$('count').value},(_,i)=>i+1).map(n=>`<button class="num ${excluded.has(n)?'off':''} ${picked.includes(n)?'done':''}" data-n="${n}">${n}</button>`).join('');
+document.querySelectorAll('.num').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;excluded.has(n)?excluded.delete(n):excluded.add(n);picked=picked.filter(x=>x!==n);save();renderNums();status()})}
+function save(){localStorage.setItem('pickerExcluded',JSON.stringify([...excluded]));localStorage.setItem('pickerCount',$('count').value)}
+function status(){$('history').textContent=picked.length?`当てた番号：${picked.join('、')}（残り${pool().filter(n=>!picked.includes(n)).length}人）`:''}
+function pick(){let rest=pool().filter(n=>!picked.includes(n));if(!rest.length){picked=[];rest=pool();$('hint').textContent='全員当たりました。最初から始めます。'}
+const final=rest[Math.floor(Math.random()*rest.length)];const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let ticks=reduced?0:14;const iv=setInterval(()=>{$('big').innerHTML=pool()[Math.floor(Math.random()*pool().length)]+'<small> 番</small>';if(--ticks<0){clearInterval(iv);$('big').innerHTML=final+'<small> 番</small>';picked.push(final);$('hint').textContent=`残り${pool().length-picked.length}人`;renderNums();status()}},70)}
+function group(){const p=shuffle(pool()),s=+$('size').value,out=[];for(let i=0;i<p.length;i+=s)out.push(p.slice(i,i+s));
+if(out.length>1&&out[out.length-1].length===1){out[out.length-2].push(out.pop()[0])}
+$('groups').innerHTML=out.map((g,i)=>`<div class="group"><b>GROUP ${i+1}</b><div>${g.join(' ・ ')}</div></div>`).join('')}
+function setMode(m){mode=m;$('tabPick').setAttribute('aria-selected',m==='pick');$('tabGroup').setAttribute('aria-selected',m==='group');
+$('pickView').style.display=m==='pick'?'':'none';$('groups').style.display=m==='group'?'grid':'none';$('sizeWrap').hidden=m!=='group';
+$('mainBtn').textContent=m==='pick'?'選ぶ':'グループを作る';if(m==='group'&&!$('groups').innerHTML)group()}
+$('mainBtn').onclick=()=>mode==='pick'?pick():group();
+$('tabPick').onclick=()=>setMode('pick');$('tabGroup').onclick=()=>setMode('group');
+$('reset').onclick=()=>{picked=[];$('big').textContent='?';$('hint').textContent='「選ぶ」を押してください';$('groups').innerHTML='';renderNums();status()};
+$('count').onchange=()=>{picked=[];save();renderNums();status()};$('size').onchange=group;
+renderNums();status();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+<script src="../assets/site-motion.js"></script>
+</body></html>
