@@ -79,6 +79,22 @@
     .panel{padding:12px}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  .wordbar{display:flex;height:18px;border-radius:999px;overflow:hidden;border:1.5px solid var(--border);margin:8px 0 4px}
+  .wordbar div{height:100%}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:10px}
+  .dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  .wordgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .wordcell{border:1.5px solid var(--border);border-radius:12px;padding:8px 10px;cursor:pointer;background:#fff;text-align:left;font:inherit}
+  .wordcell .w{font-weight:900;font-size:16px}
+  .wordcell .m{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .wordcell .st{font-size:11.5px;font-weight:800;margin-top:4px}
+  .wordcell.s0{background:#f4f6f9}.wordcell.s0 .st{color:#8a94a6}
+  .wordcell.s1{background:#fff7e6;border-color:#f2c94c}.wordcell.s1 .st{color:#9a6b00}
+  .wordcell.s2{background:#e8f7f0;border-color:#27ae60}.wordcell.s2 .st{color:#177a44}
+  .filterrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .filterrow button{border:1.5px solid var(--border);background:#fff;border-radius:999px;padding:5px 14px;font-weight:800;cursor:pointer;font:inherit;font-size:13.5px}
+  .filterrow button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 </style>
 </head>
 <body>
@@ -119,6 +135,7 @@
       <label class="field">学年<select id="lGrade"><option>1</option><option>2</option><option selected>3</option></select></label>
       <label class="field">組<select id="lClass"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
       <label class="field">出席番号<select id="lNum"></select></label>
+      <label class="field">ニックネーム<input id="lNick" type="text" maxlength="12" placeholder="例: たろう"></label>
       <label class="field hidden" id="lPinField">今までのPIN<input id="lPin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"></label>
       <button class="go" id="btnLink">この番号で始める</button>
     </div>
@@ -138,6 +155,7 @@
       <label class="field">出席番号<select id="rNum"></select></label>
       <label class="field">PIN（4桁）<input id="rPin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"></label>
       <label class="field">PIN（確認）<input id="rPin2" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"></label>
+      <label class="field">ニックネーム<input id="rNick" type="text" maxlength="12" placeholder="例: たろう"></label>
       <button class="go" id="btnRegister">登録する</button>
     </div>
     <div class="msg" id="registerMsg"></div>
@@ -152,12 +170,34 @@
       <span id="who"></span>
       <span>今日の復習 <b id="dueCount">0</b> 枚</span>
       <span>新規 <b id="newCount">0</b> 枚</span>
+      <span>学習中 <b id="learningCount">0</b></span>
       <span>覚えた <b id="masteredCount">0</b> / 70</span>
       <label class="field" style="flex-direction:row;align-items:center">新規上限
         <select id="newLimit" style="min-width:64px;padding:6px"><option>5</option><option selected>10</option><option>15</option><option>20</option></select>
       </label>
+      <button class="linkbtn" id="btnWords">単語リスト</button>
+      <button class="linkbtn" id="btnNick">ニックネーム</button>
       <button class="linkbtn" id="btnLogout">ログアウト</button>
       <span class="sync" id="syncState"></span>
+    </div>
+  </div>
+
+
+  <!-- 単語リスト画面 -->
+  <div class="panel hidden" id="wordsPanel">
+    <h2>単語リスト</h2>
+    <div class="sub" id="wordsSub"></div>
+    <div class="wordbar" id="wordBar"></div>
+    <div class="legend" id="wordLegend"></div>
+    <div class="filterrow" id="wordFilter">
+      <button data-f="all" class="on">すべて</button>
+      <button data-f="0">未学習</button>
+      <button data-f="1">学習中</button>
+      <button data-f="2">覚えた</button>
+    </div>
+    <div class="wordgrid" id="wordGrid"></div>
+    <div class="switchrow" style="margin-top:14px">
+      <button class="linkbtn" id="wordsBack">← 学習にもどる</button>
     </div>
   </div>
 
@@ -261,6 +301,7 @@ function show(screen){
   $("loginPanel").classList.toggle("hidden", screen !== "login");
   $("registerPanel").classList.toggle("hidden", screen !== "register");
   $("linkPanel").classList.toggle("hidden", screen !== "link");
+  $("wordsPanel").classList.toggle("hidden", screen !== "words");
   $("adminPanel").classList.toggle("hidden", screen !== "admin");
   if(screen !== "admin") $("adminList").classList.add("hidden");
   const study = screen === "study";
@@ -271,7 +312,7 @@ function show(screen){
   $("gradeRow").classList.toggle("hidden", !study);
   $("controls").classList.toggle("hidden", !study);
   $("pageTitle").textContent =
-    screen === "admin" ? "管理画面" : screen === "register" ? "新規登録" : screen === "link" ? "番号の登録" : "単語カード";
+    screen === "admin" ? "管理画面" : screen === "register" ? "新規登録" : screen === "link" ? "番号の登録" : screen === "words" ? "単語リスト" : "単語カード";
 }
 $("toRegister").addEventListener("click", () => { $("registerMsg").textContent = ""; show("register"); });
 $("toLogin").addEventListener("click", () => show("login"));
@@ -345,10 +386,14 @@ function buildQueue(){
   }
   due.sort((a,b) => (a.row.due_date < b.row.due_date ? -1 : 1));
   const limit = Number($("newLimit").value);
-  queue = due.concat(shuffled(fresh).slice(0, limit));
+  const newToday = Object.values(progress).filter(r =>
+    r.first_seen_at && new Date(r.first_seen_at).toLocaleDateString("sv-SE") === today).length;
+  const allowance = Math.max(0, limit - newToday);
+  queue = due.concat(shuffled(fresh).slice(0, allowance));
   doneToday = 0; revealed = false;
   $("dueCount").textContent = due.length;
-  $("newCount").textContent = Math.min(limit, fresh.length);
+  $("newCount").textContent = Math.min(allowance, fresh.length);
+  $("learningCount").textContent = Object.keys(progress).length - mastered;
   $("masteredCount").textContent = mastered;
   renderCard();
 }
@@ -383,6 +428,8 @@ async function grade(q){
   const item = queue.shift();
   if(!item) return;
   const row = Object.assign({user_id: me.id, word: item.card.word}, sm2(item.row, q));
+  if(!item.row) row.first_seen_at = new Date().toISOString();
+  else if(item.row.first_seen_at) row.first_seen_at = item.row.first_seen_at;
   progress[item.card.word] = row;
   doneToday++; revealed = false;
   if(q === "again") queue.push({card: item.card, row: row, isNew: false});
@@ -423,14 +470,14 @@ async function enterStudy(user){
   const rows = await sb("flashcard_progress?user_id=eq." + me.id + "&select=*");
   progress = {};
   rows.forEach(r => progress[r.word] = r);
-  $("who").textContent = me.class_label + " " + me.student_number + "番";
+  $("who").textContent = (me.nickname ? me.nickname + "（" : "") + me.class_label + " " + me.student_number + "番" + (me.nickname ? "）" : "");
   show("study");
   await syncPending();
   buildQueue();
 }
 async function findUser(label, num){
   const found = await sb("flashcard_users?class_label=eq." + encodeURIComponent(label) +
-    "&student_number=eq." + num + "&select=id,class_label,student_number,pin_hash");
+    "&student_number=eq." + num + "&select=id,class_label,student_number,pin_hash,nickname");
   return found.length ? found[0] : null;
 }
 async function login(){
@@ -467,7 +514,7 @@ async function register(){
     const hash = await sha256(label + ":" + num + ":" + pin);
     const created = await sb("flashcard_users", {
       method: "POST",
-      body: [{class_label: label, student_number: num, pin_hash: hash}],
+      body: [{class_label: label, student_number: num, pin_hash: hash, nickname: ($("rNick").value.trim() || null)}],
       headers: {"Prefer": "return=representation"}
     });
     msg.textContent = "";
@@ -498,7 +545,7 @@ async function admin(){
   $("adminSummary").innerHTML = "";
   try{
     const users = await sb("flashcard_users?class_label=eq." + encodeURIComponent(adminLabel) +
-      "&select=id,student_number,created_at&order=student_number");
+      "&select=id,student_number,created_at,nickname&order=student_number");
     if(!users.length){
       msg.textContent = adminLabel + " の登録はまだありません。";
       box.classList.add("hidden"); $("btnCsv").classList.add("hidden");
@@ -509,7 +556,7 @@ async function admin(){
       "&select=user_id,word,interval_days,due_date,lapses,last_reviewed_at");
     const today = todayStr();
     const agg = {};
-    users.forEach(u => agg[u.id] = {num: u.student_number, created: (u.created_at || "").slice(0,10),
+    users.forEach(u => agg[u.id] = {num: u.student_number, nickname: u.nickname || "", created: (u.created_at || "").slice(0,10),
       mastered: 0, learning: 0, overdue: 0, last: ""});
     const wordAgg = {};
     rows.forEach(r => {
@@ -528,9 +575,9 @@ async function admin(){
       "<span>登録 " + users.length + " 人</span>" +
       "<span>覚えた合計 " + totalMastered + " 語</span>" +
       "<span>直近7日に学習 " + active + " 人</span>";
-    let html = "<table><tr><th>番号</th><th>覚えた<br>(21日以上)</th><th>学習中</th><th>今日の<br>期限到来</th><th>最終学習日</th><th>登録日</th></tr>";
+    let html = "<table><tr><th>番号</th><th>ニックネーム</th><th>覚えた<br>(21日以上)</th><th>学習中</th><th>今日の<br>期限到来</th><th>最終学習日</th><th>登録日</th></tr>";
     adminRows.forEach(a => {
-      html += "<tr><td>" + a.num + "</td><td>" + a.mastered + "</td><td>" + a.learning +
+      html += "<tr><td>" + a.num + "</td><td>" + (a.nickname || "") + "</td><td>" + a.mastered + "</td><td>" + a.learning +
         "</td><td>" + a.overdue + "</td><td>" + (a.last || "—") + "</td><td>" + a.created + "</td></tr>";
     });
     html += "</table>";
@@ -644,7 +691,7 @@ async function msResolve(){
     return false;
   }
   const found = await sb("flashcard_users?auth_user_id=eq." + msUser.id +
-    "&select=id,class_label,student_number");
+    "&select=id,class_label,student_number,nickname");
   if(found.length){
     await enterStudy(found[0]);
   }else{
@@ -674,7 +721,7 @@ $("btnLink").addEventListener("click", async () => {
       const hash = await sha256(label + ":" + num + ":" + pin);
       if(existing.pin_hash !== hash){ msg.textContent = "PINが違います。"; return; }
       await sb("flashcard_users?id=eq." + existing.id, {
-        method: "PATCH", body: {auth_user_id: msUser.id},
+        method: "PATCH", body: {auth_user_id: msUser.id, nickname: ($("lNick").value.trim() || existing.nickname || null)},
         headers: {"Prefer": "return=minimal"}
       });
       await enterStudy(existing);
@@ -682,7 +729,7 @@ $("btnLink").addEventListener("click", async () => {
       const placeholder = await sha256("ms:" + msUser.id + ":" + Math.random());
       const created = await sb("flashcard_users", {
         method: "POST",
-        body: [{class_label: label, student_number: num, pin_hash: placeholder, auth_user_id: msUser.id}],
+        body: [{class_label: label, student_number: num, pin_hash: placeholder, auth_user_id: msUser.id, nickname: ($("lNick").value.trim() || null)}],
         headers: {"Prefer": "return=representation"}
       });
       await enterStudy(created[0]);
@@ -696,6 +743,66 @@ $("linkCancel").addEventListener("click", () => {
   localStorage.removeItem("fc_ms_session");
   show("login");
 });
+
+/* ===== ニックネーム・単語リスト ===== */
+$("btnNick").addEventListener("click", async () => {
+  if(!me) return;
+  const name = prompt("ニックネームを入れてください（12文字まで）", me.nickname || "");
+  if(name === null) return;
+  const nick = name.trim().slice(0, 12) || null;
+  try{
+    await sb("flashcard_users?id=eq." + me.id, {
+      method: "PATCH", body: {nickname: nick},
+      headers: {"Prefer": "return=minimal"}
+    });
+    me.nickname = nick;
+    $("who").textContent = (nick ? nick + "（" : "") + me.class_label + " " + me.student_number + "番" + (nick ? "）" : "");
+  }catch(e){ alert("保存できませんでした（" + e.message + "）"); }
+});
+let wordFilter = "all";
+function wordStatus(c){
+  const row = progress[c.word];
+  if(!row) return 0;
+  return Number(row.interval_days) >= 21 ? 2 : 1;
+}
+function renderWords(){
+  const counts = [0, 0, 0];
+  WORDS.forEach(c => counts[wordStatus(c)]++);
+  const total = WORDS.length;
+  const colors = ["#d7dde6", "#f2c94c", "#27ae60"];
+  const labels = ["未学習", "学習中", "覚えた"];
+  $("wordBar").innerHTML = counts.map((n, i) =>
+    '<div style="background:' + colors[i] + ';width:' + (n / total * 100) + '%"></div>').join("");
+  $("wordLegend").innerHTML = labels.map((l, i) =>
+    '<span><span class="dot" style="background:' + colors[i] + '"></span>' + l + " " + counts[i] + "語</span>").join("");
+  $("wordsSub").textContent = "全" + total + "語のうち " + (counts[1] + counts[2]) +
+    "語を学習済み（" + Math.round((counts[1] + counts[2]) / total * 100) + "%）。タップで発音します。";
+  const today = todayStr();
+  $("wordGrid").innerHTML = WORDS
+    .filter(c => wordFilter === "all" || wordStatus(c) === Number(wordFilter))
+    .map(c => {
+      const s = wordStatus(c);
+      const row = progress[c.word];
+      let st = labels[s];
+      if(row) st += "・次回 " + (row.due_date <= today ? "今日" : row.due_date.slice(5).replace("-", "/"));
+      return '<button class="wordcell s' + s + '" data-word="' + c.word.replace(/"/g, "&quot;") + '">' +
+        '<div class="w">' + c.word + '</div><div class="m">' + c.meaning + '</div>' +
+        '<div class="st">' + st + '</div></button>';
+    }).join("");
+}
+$("btnWords").addEventListener("click", () => { renderWords(); show("words"); });
+$("wordsBack").addEventListener("click", () => { show("study"); buildQueue(); });
+$("wordFilter").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  wordFilter = b.dataset.f;
+  [...$("wordFilter").children].forEach(x => x.classList.toggle("on", x === b));
+  renderWords();
+});
+$("wordGrid").addEventListener("click", e => {
+  const cell = e.target.closest(".wordcell"); if(!cell) return;
+  speak(cell.dataset.word);
+});
+
 
 show("login");
 msResolve();
