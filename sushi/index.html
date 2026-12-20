@@ -199,7 +199,7 @@
   .keyboard-toggle{display:inline-block}
   body.playing{position:fixed;inset:0;width:100%;height:100dvh;overflow:hidden}
   body.playing .wrap{height:100dvh;max-width:1180px;padding:12px 16px 14px;display:flex;flex-direction:column;justify-content:center}
-  body.playing .top,body.playing .controls,body.playing #rankingBox{display:none}
+  body.playing .top,body.playing .controls,body.playing #rankingBox,body.playing #loginBar{display:none}
   body.playing .hud{margin:0 0 8px}
   body.playing .meter-row{margin:2px 2px 8px}
   body.playing .game-controls{margin-bottom:8px}
@@ -366,6 +366,11 @@
   </div>
 
   <div class="touch-keyboard" id="touchKeyboard" aria-label="画面キーボード"></div>
+
+  <div id="loginBar" style="display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:900">
+    <span id="loginState">ログイン状態を確認中…</span>
+    <button id="btnMsLogin" type="button" style="display:none;border:0;border-radius:12px;padding:10px 18px;font:inherit;font-weight:900;background:#2e6fe4;color:#fff;cursor:pointer">Microsoftアカウントでログイン</button>
+  </div>
 
   <div class="controls">
     <select id="setSelect" aria-label="単語セット"><option>基本セット</option></select>
@@ -938,6 +943,76 @@ function submitScore(){
   .then(function(r){if(!r.ok)throw 0;$("submitBtn").textContent="登録しました！";$("submitBtn").disabled=true;loadRanking()})
   .catch(function(){var b=$("submitBtn");if(b)b.disabled=false;alert("登録に失敗しました。もう一度押してね")});
 }
+
+// ---- 単語カードとログイン統合（同一オリジンの fc_ms_session を共有） ----
+function msLoginRedirect(){
+  location.href = SB_URL + "/auth/v1/authorize?provider=azure&redirect_to=" +
+    encodeURIComponent("https://inthemoat.github.io/inthemoat-apps/sushi/");
+}
+$("btnMsLogin").addEventListener("click", msLoginRedirect);
+function showLoggedOut(msg){
+  $("loginState").textContent = msg || "ログインしていません（単語カードと同じアカウントで記録がつながります）";
+  $("btnMsLogin").style.display = "";
+}
+async function resolveMsLogin(){
+  if(location.hash.includes("error=")){
+    history.replaceState(null, "", location.pathname + location.search);
+    showLoggedOut("Microsoftログインでエラーになりました。もう一度お試しください。");
+    return;
+  }
+  if(location.hash.includes("access_token=")){
+    var params = new URLSearchParams(location.hash.slice(1));
+    localStorage.setItem("fc_ms_session", JSON.stringify({
+      access_token: params.get("access_token"),
+      refresh_token: params.get("refresh_token"),
+      expires_at: Date.now() + Number(params.get("expires_in") || 3600) * 1000
+    }));
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  var session = null;
+  try{ session = JSON.parse(localStorage.getItem("fc_ms_session") || "null"); }catch(e){}
+  if(!session){ showLoggedOut(); return; }
+  try{
+    if(session.expires_at && session.expires_at < Date.now() + 60000){
+      var rr = await fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        headers: {"apikey": SB_KEY, "Content-Type": "application/json"},
+        body: JSON.stringify({refresh_token: session.refresh_token})
+      });
+      if(!rr.ok) throw 0;
+      var rd = await rr.json();
+      session = {access_token: rd.access_token, refresh_token: rd.refresh_token,
+                 expires_at: Date.now() + rd.expires_in * 1000};
+      localStorage.setItem("fc_ms_session", JSON.stringify(session));
+    }
+    var ur = await fetch(SB_URL + "/auth/v1/user", {
+      headers: {"apikey": SB_KEY, "Authorization": "Bearer " + session.access_token}
+    });
+    if(!ur.ok) throw 0;
+    var user = await ur.json();
+    var fr = await fetch(SB_URL + "/rest/v1/flashcard_users?auth_user_id=eq." + user.id +
+      "&select=class_label,student_number,nickname", {headers: sbHeaders()});
+    var rows = await fr.json();
+    if(Array.isArray(rows) && rows.length){
+      var me = rows[0];
+      var label = (me.nickname ? me.nickname + "（" : "") + me.class_label + me.student_number + "番" + (me.nickname ? "）" : "");
+      $("loginState").textContent = label + " でログイン中";
+      $("btnMsLogin").style.display = "none";
+      if(me.nickname){
+        localStorage.setItem("sushiName", me.nickname);
+        var ni = $("nameInput"); if(ni) ni.value = me.nickname;
+      }
+    }else{
+      $("loginState").textContent = "Microsoftアカウントでログイン中（単語カードで番号登録すると名前がつながります）";
+      $("btnMsLogin").style.display = "none";
+    }
+  }catch(e){
+    localStorage.removeItem("fc_ms_session");
+    showLoggedOut();
+  }
+}
+resolveMsLogin();
+
 loadRanking();resetHudForCourse();
 $("startBtn").addEventListener("click",function(){this.blur();start()});
 document.addEventListener("keydown",function(e){

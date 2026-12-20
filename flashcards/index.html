@@ -121,7 +121,7 @@
   <header>
     <a class="back" href="../">← トップ</a>
     <div>
-      <div class="kicker" id="kicker">SUNSHINE 3 · PROGRAM 7 · 70語</div>
+      <div class="kicker" id="kicker">ENGLISH WORD CARDS</div>
       <h1 id="pageTitle">単語カード</h1>
     </div>
   </header>
@@ -284,6 +284,7 @@
   </div>
 
   <div class="controls hidden" id="controls">
+    <button id="btnAgainRound" class="hidden" style="background:var(--teal);color:#fff;border-color:var(--teal)">🔁 もう一周する</button>
     <button id="btnSpeak">🔊 発音</button>
     <button id="btnExample">例文を聞く</button>
   </div>
@@ -432,7 +433,6 @@ window.addEventListener("online", () => { if(me) syncPending(); });
 /* ===== セット・ストリーク・今日の目標 ===== */
 function setLabel(){ const s = SETS.find(x=>x.id===currentSetId); return s ? s.name : ""; }
 function refreshSetUI(){
-  $("kicker").textContent = "SUNSHINE 3 · " + setLabel().replace("3年 ","") + " · " + WORDS.length + "語";
   $("masteredTotal").textContent = WORDS.length;
   $("setSel").value = currentSetId;
 }
@@ -486,7 +486,7 @@ function renderStreakGoal(){
     : remainingNew > 0
       ? (doneToday ? "復習は終わり！新規あと " + remainingNew + " 枚、好きなだけどうぞ"
                    : "今日の復習はありません。新規 " + remainingNew + " 枚から始められます")
-      : (doneToday ? "今日の目標達成！ " + doneToday + "枚やりました 🎉" : "今日の復習はありません");
+      : (doneToday ? "全部終わり！ " + doneToday + "枚やりました 🎉 もう一周もできます" : "復習も新規もありません。もう一周できます");
   $("goalLine").innerHTML = goal + '　<span style="vertical-align:middle">' + dots + '</span>';
   $("guideLine").classList.toggle("hidden", Object.keys(progress).length > 0);
 }
@@ -549,18 +549,25 @@ function buildQueue(preserve){
 }
 function renderCard(){
   const item = queue[0];
-  document.querySelectorAll("#gradeRow button").forEach(b => {
+  $("btnAgainRound").addEventListener("click", () => {
+  queue = shuffled(WORDS).map(c => ({card: c, row: progress[c.word] || null, isNew: !progress[c.word]}));
+  revealed = false;
+  renderCard(); renderStreakGoal();
+});
+document.querySelectorAll("#gradeRow button").forEach(b => {
     b.disabled = !item || !revealed;
     if(item) b.querySelector("small").textContent = intervalLabel(item.row, b.dataset.q);
   });
   const total = doneToday + queue.length;
   $("fill").style.width = (total ? (doneToday / total) * 100 : 100) + "%";
+  $("btnAgainRound").classList.toggle("hidden", !!item);
   if(!item){
-    $("pos").textContent = "今日の分はおわり";
+    $("pos").textContent = "このセットは全部やりました";
     $("q").textContent = "🎉";
     const st = streakCount(studyDays());
-    $("hint").textContent = (doneToday ? doneToday + " 枚やりました。" : "今日の復習はありません。") +
-      (st ? " 🔥" + st + "日連続中！明日も続けよう。" : " 明日また復習しよう。");
+    $("hint").textContent = (doneToday ? doneToday + " 枚やりました。" : "") +
+      (st ? " 🔥" + st + "日連続中！" : "") +
+      " 下の「もう一周する」か、上のセット切り替えで続けられます。";
     $("a").classList.add("hidden"); $("ex").classList.add("hidden"); $("exja").classList.add("hidden");
     return;
   }
@@ -597,6 +604,11 @@ async function grade(q){
     setSync("オフライン保存中（未同期 " + list.length + " 件）");
   }finally{ grading = false; }
 }
+$("btnAgainRound").addEventListener("click", () => {
+  queue = shuffled(WORDS).map(c => ({card: c, row: progress[c.word] || null, isNew: !progress[c.word]}));
+  revealed = false;
+  renderCard(); renderStreakGoal();
+});
 document.querySelectorAll("#gradeRow button").forEach(b =>
   b.addEventListener("click", () => grade(b.dataset.q)));
 $("card").addEventListener("click", () => {
@@ -627,6 +639,7 @@ async function enterStudy(user){
   rows.forEach(r => progress[r.word] = r);
   loadPending().forEach(r => { progress[r.word] = r; });
   $("who").textContent = (me.nickname ? me.nickname + "（" : "") + me.class_label + " " + me.student_number + "番" + (me.nickname ? "）" : "");
+  if(me.nickname) localStorage.setItem("sushiName", me.nickname);
   refreshSetUI();
   show("study");
   await syncPending();
@@ -947,6 +960,7 @@ $("btnNickSave").addEventListener("click", async () => {
       headers: {"Prefer": "return=minimal"}
     });
     me.nickname = nick;
+    if(nick) localStorage.setItem("sushiName", nick);
     $("who").textContent = (nick ? nick + "（" : "") + me.class_label + " " + me.student_number + "番" + (nick ? "）" : "");
     $("nickRow").classList.add("hidden");
     setSync("ニックネームを保存しました");
