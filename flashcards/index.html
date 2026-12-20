@@ -478,9 +478,15 @@ function renderStreakGoal(){
       (done ? 'background:#27ae60;color:#fff' : 'background:#e6ebf2;color:#8a94a6') + '">' + labels[i] + '</span>';
   }
   const remaining = queue.filter(item => !item.isNew).length;
-  const goal = remaining === 0
-    ? (doneToday ? "今日の目標達成！ " + doneToday + "枚やりました 🎉" : "今日の復習はありません")
-    : "今日の復習まであと " + remaining + " 枚";
+  const remainingNew = queue.filter(item => item.isNew).length;
+  $("dueCount").textContent = remaining;
+  $("newCount").textContent = remainingNew;
+  const goal = remaining > 0
+    ? "今日の復習まであと " + remaining + " 枚"
+    : remainingNew > 0
+      ? (doneToday ? "復習は終わり！新規あと " + remainingNew + " 枚、好きなだけどうぞ"
+                   : "今日の復習はありません。新規 " + remainingNew + " 枚から始められます")
+      : (doneToday ? "今日の目標達成！ " + doneToday + "枚やりました 🎉" : "今日の復習はありません");
   $("goalLine").innerHTML = goal + '　<span style="vertical-align:middle">' + dots + '</span>';
   $("guideLine").classList.toggle("hidden", Object.keys(progress).length > 0);
 }
