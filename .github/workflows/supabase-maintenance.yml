@@ -44,6 +44,8 @@ jobs:
 
       - name: Export CSVs
         if: steps.mode.outputs.mode == 'backup'
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python3 tools/supabase_backup.py backup /tmp/sb-backup
 
       - name: Encrypt and commit backup
