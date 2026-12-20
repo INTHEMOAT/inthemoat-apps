@@ -25,7 +25,7 @@ TABLES = ["scores", "flashcard_users", "flashcard_progress"]
 def get(path):
     req = urllib.request.Request(
         SB + path,
-        headers={"apikey": KEY, "Authorization": "Bearer " + KEY},
+        headers=({"apikey": KEY} if KEY.startswith("sb_") else {"apikey": KEY, "Authorization": "Bearer " + KEY}),
     )
     with urllib.request.urlopen(req, timeout=30) as resp:
         return resp.status, json.loads(resp.read() or b"[]")
