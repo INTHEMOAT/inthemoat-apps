@@ -15,7 +15,10 @@ import sys
 import urllib.request
 
 SB = "https://synjoalefshehjlyxylx.supabase.co/rest/v1/"
-KEY = "sb_publishable_1FYbeJHemduakQipLp1f8w_iJ0nBpce"
+# service_roleキーがあればそれを使う（RLSで閉じた学習記録もバックアップするため）。
+# キーはGitHub Secrets経由の環境変数でのみ受け取り、ファイルには書かない。
+import os
+KEY = os.environ.get("SUPABASE_SERVICE_KEY") or "sb_publishable_1FYbeJHemduakQipLp1f8w_iJ0nBpce"
 TABLES = ["scores", "flashcard_users", "flashcard_progress"]
 
 
