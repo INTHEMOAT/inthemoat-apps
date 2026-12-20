@@ -441,7 +441,7 @@ var COURSES = {
 };
 var mode="easy";
 var playing=false, starting=false, paused=false, queue=[], current=null, typed="";
-var score=0, combo=0, maxCombo=0, eaten=0, missed=[], timeLeft=60, elapsed=0;
+var score=0, combo=0, maxCombo=0, eaten=0, missed=[], missedWords=[], timeLeft=60, elapsed=0;
 var lastTs=0, raf=null, timer=null, countdownTimer=null, correctKeys=0, totalKeys=0, streakKeys=0, lastWholeSecond=99;
 var adaptiveFactor=1;
 var METER_MAX=24;
@@ -693,7 +693,7 @@ function eatCurrent(){
 }
 function missCurrent(){
   var p=queue.shift();if(!p)return;
-  p.state="missed";p.el.classList.add("missed");missed.push(p.ja+" = "+p.en);
+  p.state="missed";p.el.classList.add("missed");missed.push(p.ja+" = "+p.en);missedWords.push({ja:p.ja,en:p.en});
   combo=0;streakKeys=Math.floor(streakKeys/2);typed="";adaptiveFactor=Math.max(.78,adaptiveFactor-.07);
   soundMiss();showStamp("流れた！");flashBelt("flash-red");
   if(window.anime&&!REDUCED_MOTION)anime({targets:p.inner,translateY:42,rotate:-10,opacity:0,duration:560,easing:"easeInCubic"});
@@ -753,7 +753,7 @@ function start(){
   clearTimeout(countdownTimer);clearInterval(timer);cancelAnimationFrame(raf);
   unlockAudio(false);
   document.querySelectorAll(".plate").forEach(function(e){e.remove()});
-  queue=[];typed="";score=0;combo=0;maxCombo=0;eaten=0;missed=[];elapsed=0;
+  queue=[];typed="";score=0;combo=0;maxCombo=0;eaten=0;missed=[];missedWords=[];elapsed=0;
   correctKeys=0;totalKeys=0;streakKeys=0;timeLeft=course().time;lastWholeSecond=99;
   playing=false;starting=true;paused=false;adaptiveFactor=mode==="easy"?.92:1;lastTs=0;
   document.body.classList.add("playing");document.body.classList.remove("paused");
@@ -805,7 +805,11 @@ function finish(){
     +'<div><b>'+maxCombo+'</b><span>最大コンボ</span></div>'
     +'<div><b>'+accuracy+'%</b><span>正確率</span></div>'
     +'<div><b>'+totalKeys+'打</b><span>タイプ数</span></div></div>';
-  if(missed.length)html+='<div class="missed-list">流れてしまった単語<br>'+missed.map(escapeHtml).join("　")+"</div>";
+  if(missed.length){html+='<div class="missed-list">流れてしまった単語<br>'+missed.map(escapeHtml).join("　")+"</div>";
+    try{var prev=JSON.parse(localStorage.getItem("sushiMisses")||"[]");var seen={};var merged=[];
+      prev.concat(missedWords).forEach(function(m){var k=String(m.en).toLowerCase();if(!seen[k]){seen[k]=1;merged.push(m);}});
+      localStorage.setItem("sushiMisses",JSON.stringify(merged.slice(-50)));}catch(e){}
+    html+='<div style="margin-top:14px"><a href="../flashcards/" style="display:inline-block;background:var(--teal,#0e7c7b);color:#fff;font-weight:900;padding:13px 26px;border-radius:999px;text-decoration:none">単語カードで間違えた単語を復習する</a></div>';}
   else html+='<div class="missed-list">全部食べられた！すごい！</div>';
   html+='<div class="name-row"><input id="nameInput" placeholder="名前（出席番号・ニックネーム）" maxlength="20"><button id="submitBtn" class="start" style="font-size:17px;padding:13px 26px" onclick="submitScore()">ランキングに登録</button></div>';
   $("result").innerHTML=html;$("result").style.display="block";
