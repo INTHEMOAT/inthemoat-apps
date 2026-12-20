@@ -18,7 +18,7 @@ SB = "https://synjoalefshehjlyxylx.supabase.co/rest/v1/"
 # service_roleキーがあればそれを使う（RLSで閉じた学習記録もバックアップするため）。
 # キーはGitHub Secrets経由の環境変数でのみ受け取り、ファイルには書かない。
 import os
-KEY = os.environ.get("SUPABASE_SERVICE_KEY") or "sb_publishable_1FYbeJHemduakQipLp1f8w_iJ0nBpce"
+KEY = (os.environ.get("SUPABASE_SERVICE_KEY") or "").strip() or "sb_publishable_1FYbeJHemduakQipLp1f8w_iJ0nBpce"
 TABLES = ["scores", "flashcard_users", "flashcard_progress"]
 
 
@@ -27,8 +27,13 @@ def get(path):
         SB + path,
         headers=({"apikey": KEY} if KEY.startswith("sb_") else {"apikey": KEY, "Authorization": "Bearer " + KEY}),
     )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return resp.status, json.loads(resp.read() or b"[]")
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return resp.status, json.loads(resp.read() or b"[]")
+    except urllib.error.HTTPError as e:
+        kind = "sb_secret" if KEY.startswith("sb_secret_") else "sb_publishable" if KEY.startswith("sb_publishable_") else "jwt/other"
+        print(f"HTTP {e.code} key_type={kind} key_len={len(KEY)} body={e.read()[:300]!r}", file=sys.stderr)
+        raise
 
 
 def ping():
