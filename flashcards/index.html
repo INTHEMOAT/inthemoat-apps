@@ -131,20 +131,8 @@
     <h2>ログイン</h2>
     <div class="sub">学校のMicrosoftアカウントでログインすると、学習記録が残って忘れる前に復習できます。次回からは自動でログインできます。</div>
     <button class="go" id="btnMs" style="background:#2e6fe4;width:100%;font-size:19px;padding:16px">Microsoftアカウントでログイン</button>
+    <button class="go" id="btnGuest" style="background:var(--panel);color:var(--text);border:1.5px solid var(--border);width:100%;font-size:17px;padding:14px;margin-top:10px">ログインせずにプレイ（記録は残りません）</button>
     <div class="msg" id="loginMsg"></div>
-    <details style="margin-top:10px">
-      <summary style="cursor:pointer;font-weight:800;color:var(--muted)">PINでログイン（予備）</summary>
-      <div class="formrow" style="margin-top:10px">
-        <label class="field">学年<select id="selGrade"><option>1</option><option>2</option><option selected>3</option></select></label>
-        <label class="field">組<select id="selClass"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
-        <label class="field">出席番号<select id="selNum"></select></label>
-        <label class="field">PIN（4桁）<input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"></label>
-        <button class="go" id="btnLogin">ログイン</button>
-      </div>
-      <div class="switchrow">
-        <button class="linkbtn" id="toRegister">初めての人はこちら（新規登録）</button>
-      </div>
-    </details>
     <div class="switchrow">
       <button class="linkbtn" id="toAdmin" style="margin-left:auto;font-size:12px;opacity:.65">先生用管理画面</button>
     </div>
@@ -160,31 +148,11 @@
       <label class="field">組<select id="lClass"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
       <label class="field">出席番号<select id="lNum"></select></label>
       <label class="field">ニックネーム<input id="lNick" type="text" maxlength="12" placeholder="例: たろう"></label>
-      <label class="field hidden" id="lPinField">今までのPIN<input id="lPin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"></label>
       <button class="go" id="btnLink">この番号で始める</button>
     </div>
     <div class="msg" id="linkMsg"></div>
     <div class="switchrow">
       <button class="linkbtn" id="linkCancel">キャンセル（ログアウト）</button>
-    </div>
-  </div>
-
-  <!-- 新規登録画面 -->
-  <div class="panel hidden" id="registerPanel">
-    <h2>新規登録</h2>
-    <div class="sub">自分の学年・組・出席番号を選んで、PIN（数字4桁）を決めてください。次回からはログイン画面で同じPINを入れます。PINは忘れないように。</div>
-    <div class="formrow">
-      <label class="field">学年<select id="rGrade"><option>1</option><option>2</option><option selected>3</option></select></label>
-      <label class="field">組<select id="rClass"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
-      <label class="field">出席番号<select id="rNum"></select></label>
-      <label class="field">PIN（4桁）<input id="rPin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"></label>
-      <label class="field">PIN（確認）<input id="rPin2" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"></label>
-      <label class="field">ニックネーム<input id="rNick" type="text" maxlength="12" placeholder="例: たろう"></label>
-      <button class="go" id="btnRegister">登録する</button>
-    </div>
-    <div class="msg" id="registerMsg"></div>
-    <div class="switchrow">
-      <button class="linkbtn" id="toLogin">← ログイン画面にもどる</button>
     </div>
   </div>
 
@@ -202,6 +170,7 @@
       </label>
       <button class="linkbtn" id="btnWords">単語リスト</button>
       <button class="linkbtn" id="btnNick">ニックネーム</button>
+      <button class="linkbtn hidden" id="btnAdminStudy" style="font-size:12px;opacity:.65">管理画面</button>
       <button class="linkbtn" id="btnLogout">ログアウト</button>
       <span class="sync" id="syncState"></span>
     </div>
@@ -246,6 +215,7 @@
       <button class="linkbtn" id="adminBack" style="margin-left:auto">← ログイン画面にもどる</button>
     </div>
     <div class="msg" id="adminMsg"></div>
+    <button class="go hidden" id="btnAdminLogin" style="background:#2e6fe4">先生用アカウントでログイン</button>
     <div class="summary" id="adminSummary"></div>
     <div class="formrow hidden" id="moveRow" style="margin-top:12px;border-top:1.5px solid var(--border);padding-top:12px">
       <span style="font-weight:900">所属変更（進級・クラス替え）:</span>
@@ -300,9 +270,11 @@ const SB_URL = "https://synjoalefshehjlyxylx.supabase.co";
 const SB_KEY = "sb_publishable_1FYbeJHemduakQipLp1f8w_iJ0nBpce";
 let dir = "ja-en";
 let me = null, progress = {}, queue = [], revealed = false, doneToday = 0;
+let guest = false;
+const TEACHER_EMAIL = "sj748274@sayama2020.onmicrosoft.com";
 let adminRows = [], adminLabel = "";
 
-for(const id of ["selNum", "rNum", "lNum", "mNum", "mNewNum"]){
+for(const id of ["lNum", "mNum", "mNewNum"]){
   const sel = $(id);
   for(let i = 1; i <= 45; i++){ const o = document.createElement("option"); o.textContent = i; sel.appendChild(o); }
 }
@@ -320,14 +292,32 @@ async function sha256(text){
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
 }
+function loadSession(){
+  try{ return JSON.parse(localStorage.getItem("fc_ms_session") || "null"); }catch(e){ return null; }
+}
+async function authToken(forceRefresh){
+  let session = loadSession();
+  if(!session || !session.access_token) return null;
+  if(forceRefresh || (session.expires_at && session.expires_at < Date.now() + 60000)){
+    try{ session = await msRefresh(session); }
+    catch(e){ localStorage.removeItem("fc_ms_session"); msUser = null; return null; }
+  }
+  return session.access_token;
+}
 async function sb(path, opts){
   opts = opts || {};
-  const res = await fetch(SB_URL + "/rest/v1/" + path, {
+  const doFetch = token => fetch(SB_URL + "/rest/v1/" + path, {
     method: opts.method || "GET",
-    headers: Object.assign({"apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY,
+    headers: Object.assign({"apikey": SB_KEY, "Authorization": "Bearer " + (token || SB_KEY),
       "Content-Type": "application/json"}, opts.headers || {}),
     body: opts.body ? JSON.stringify(opts.body) : undefined
   });
+  let token = await authToken(false);
+  let res = await doFetch(token);
+  if(res.status === 401 && token){
+    token = await authToken(true);
+    if(token) res = await doFetch(token);
+  }
   if(!res.ok) throw new Error("HTTP " + res.status);
   const t = await res.text();
   return t ? JSON.parse(t) : null;
@@ -356,7 +346,6 @@ function localDateStr(iso){
 /* ===== 画面切り替え ===== */
 function show(screen){
   $("loginPanel").classList.toggle("hidden", screen !== "login");
-  $("registerPanel").classList.toggle("hidden", screen !== "register");
   $("linkPanel").classList.toggle("hidden", screen !== "link");
   $("wordsPanel").classList.toggle("hidden", screen !== "words");
   $("adminPanel").classList.toggle("hidden", screen !== "admin");
@@ -369,12 +358,11 @@ function show(screen){
   $("gradeRow").classList.toggle("hidden", !study);
   $("controls").classList.toggle("hidden", !study);
   $("pageTitle").textContent =
-    screen === "admin" ? "管理画面" : screen === "register" ? "新規登録" : screen === "link" ? "番号の登録" : screen === "words" ? "単語リスト" : "単語カード";
+    screen === "admin" ? "管理画面" : screen === "link" ? "番号の登録" : screen === "words" ? "単語リスト" : "単語カード";
 }
-$("toRegister").addEventListener("click", () => { $("registerMsg").textContent = ""; show("register"); });
-$("toLogin").addEventListener("click", () => show("login"));
-$("toAdmin").addEventListener("click", () => show("admin"));
-$("adminBack").addEventListener("click", () => show("login"));
+$("toAdmin").addEventListener("click", openAdmin);
+$("btnAdminStudy").addEventListener("click", openAdmin);
+$("adminBack").addEventListener("click", () => show(me ? "study" : "login"));
 
 /* ===== SM-2（Anki式） ===== */
 function sm2(row, q){
@@ -418,6 +406,7 @@ async function upsertProgress(row){
   });
 }
 async function syncPending(){
+  if(guest){ setSync("ゲストモード（記録は残りません）"); return; }
   const list = loadPending();
   if(!list.length){ setSync("同期済み"); return; }
   setSync("未同期 " + list.length + " 件を送信中…");
@@ -426,7 +415,7 @@ async function syncPending(){
   savePending(rest);
   setSync(rest.length ? "未同期 " + rest.length + " 件（端末に保存中）" : "同期済み");
 }
-window.addEventListener("online", () => { if(me) syncPending(); });
+window.addEventListener("online", () => { if(me && !guest) syncPending(); });
 
 /* ===== 学習 ===== */
 
@@ -446,6 +435,7 @@ $("setSel").addEventListener("change", () => {
 });
 function studyDays(){
   const days = new Set();
+  if(guest) return days;
   if(me){ try{ (JSON.parse(localStorage.getItem("fc_days_"+me.id)||"[]")).forEach(d=>days.add(d)); }catch(e){} }
   Object.values(progress).forEach(r => {
     [r.last_reviewed_at, r.first_seen_at].forEach(v => { if(v) days.add(localDateStr(v)); });
@@ -453,7 +443,7 @@ function studyDays(){
   return days;
 }
 function recordStudyDay(){
-  if(!me) return;
+  if(!me || guest) return;
   const key = "fc_days_"+me.id;
   let days = []; try{ days = JSON.parse(localStorage.getItem(key)||"[]"); }catch(e){}
   const today = todayStr();
@@ -487,7 +477,9 @@ function renderStreakGoal(){
       ? (doneToday ? "復習は終わり！新規あと " + remainingNew + " 枚、好きなだけどうぞ"
                    : "今日の復習はありません。新規 " + remainingNew + " 枚から始められます")
       : (doneToday ? "全部終わり！ " + doneToday + "枚やりました 🎉 もう一周もできます" : "復習も新規もありません。もう一周できます");
-  $("goalLine").innerHTML = goal + '　<span style="vertical-align:middle">' + dots + '</span>';
+  $("goalLine").innerHTML = guest
+    ? goal + "　※ゲストモード：記録は残りません（ページを閉じると消えます）"
+    : goal + '　<span style="vertical-align:middle">' + dots + '</span>';
   $("guideLine").classList.toggle("hidden", Object.keys(progress).length > 0);
 }
 /* ===== Sushi連携 ===== */
@@ -597,6 +589,7 @@ async function grade(q){
   doneToday++; revealed = false;
   if(q === "again") queue.push({card: item.card, row: row, isNew: false});
   renderCard(); renderStreakGoal();
+  if(guest){ setSync("ゲストモード（記録は残りません）"); grading = false; return; }
   try{ await upsertProgress(row); setSync("同期済み"); }
   catch(e){
     const list = loadPending().filter(r => r.word !== row.word);
@@ -633,7 +626,11 @@ $("btnExample").addEventListener("click", () => { if(queue[0]) speak(queue[0].ca
 
 /* ===== ログイン・登録 ===== */
 async function enterStudy(user){
+  guest = false;
   me = user;
+  $("btnNick").classList.remove("hidden");
+  $("btnLogout").textContent = "ログアウト";
+  $("btnAdminStudy").classList.toggle("hidden", !(msUser && msUser.email === TEACHER_EMAIL));
   const rows = await sb("flashcard_progress?user_id=eq." + me.id + "&select=*");
   progress = {};
   rows.forEach(r => progress[r.word] = r);
@@ -648,68 +645,74 @@ async function enterStudy(user){
 }
 async function findUser(label, num){
   const found = await sb("flashcard_users?class_label=eq." + encodeURIComponent(label) +
-    "&student_number=eq." + num + "&select=id,class_label,student_number,pin_hash,nickname");
+    "&student_number=eq." + num + "&select=id,class_label,student_number,nickname,auth_user_id");
   return found.length ? found[0] : null;
 }
-async function login(){
-  const pin = $("pin").value.trim();
-  const msg = $("loginMsg");
-  msg.classList.remove("ok");
-  if(!/^\d{4}$/.test(pin)){ msg.textContent = "PINは数字4桁で入れてください。"; return; }
-  const label = $("selGrade").value + "年" + $("selClass").value + "組";
-  const num = Number($("selNum").value);
-  msg.textContent = "確認中…";
-  try{
-    const hash = await sha256(label + ":" + num + ":" + pin);
-    const user = await findUser(label, num);
-    if(!user){ msg.textContent = "まだ登録されていません。下の「新規登録」から登録してください。"; return; }
-    if(user.pin_hash !== hash){ msg.textContent = "PINが違います。"; return; }
-    msg.textContent = "";
-    await enterStudy(user);
-  }catch(e){
-    msg.textContent = "接続できませんでした（" + e.message + "）。通信を確認してもう一度どうぞ。";
-  }
+function enterGuest(){
+  guest = true;
+  me = {id: null, nickname: null, class_label: "ゲスト", student_number: ""};
+  progress = {}; queue = []; doneToday = 0;
+  $("who").textContent = "ゲスト（記録は残りません）";
+  $("btnNick").classList.add("hidden");
+  $("btnAdminStudy").classList.add("hidden");
+  $("btnLogout").textContent = "終了する";
+  refreshSetUI();
+  show("study");
+  setSync("ゲストモード（記録は残りません）");
+  buildQueue();
+  renderSushiBanner();
 }
-async function register(){
-  const pin = $("rPin").value.trim(), pin2 = $("rPin2").value.trim();
-  const msg = $("registerMsg");
-  msg.classList.remove("ok");
-  if(!/^\d{4}$/.test(pin)){ msg.textContent = "PINは数字4桁で入れてください。"; return; }
-  if(pin !== pin2){ msg.textContent = "確認用PINが一致しません。もう一度入れてください。"; return; }
-  const label = $("rGrade").value + "年" + $("rClass").value + "組";
-  const num = Number($("rNum").value);
-  msg.textContent = "登録中…";
-  try{
-    const existing = await findUser(label, num);
-    if(existing){ msg.textContent = label + " " + num + "番はすでに登録されています。ログイン画面からどうぞ。"; return; }
-    const hash = await sha256(label + ":" + num + ":" + pin);
-    const created = await sb("flashcard_users", {
-      method: "POST",
-      body: [{class_label: label, student_number: num, pin_hash: hash, nickname: ($("rNick").value.trim() || null)}],
-      headers: {"Prefer": "return=representation"}
-    });
-    msg.textContent = "";
-    $("rPin").value = ""; $("rPin2").value = "";
-    await enterStudy(created[0]);
-  }catch(e){
-    msg.textContent = "登録できませんでした（" + e.message + "）。通信を確認してもう一度どうぞ。";
-  }
-}
-$("btnLogin").addEventListener("click", login);
-$("btnRegister").addEventListener("click", register);
-$("pin").addEventListener("keydown", e => { if(e.key === "Enter") login(); });
-$("rPin2").addEventListener("keydown", e => { if(e.key === "Enter") register(); });
+$("btnGuest").addEventListener("click", enterGuest);
 $("btnLogout").addEventListener("click", () => {
-  me = null; msUser = null; progress = {}; queue = [];
+  me = null; msUser = null; guest = false; progress = {}; queue = [];
   $("nickRow").classList.add("hidden");
+  $("btnNick").classList.remove("hidden");
+  $("btnAdminStudy").classList.add("hidden");
+  $("btnLogout").textContent = "ログアウト";
   localStorage.removeItem("fc_ms_session");
-  $("pin").value = "";
   $("loginMsg").textContent = "";
   show("login");
 });
 
 /* ===== 管理画面 ===== */
+async function getMsUser(){
+  const token = await authToken(false);
+  if(!token) return null;
+  try{
+    const user = await msFetchUser(token);
+    msUser = {id: user.id, email: user.email || ""};
+    return msUser;
+  }catch(e){ return null; }
+}
+function isTeacher(){ return !!(msUser && msUser.email === TEACHER_EMAIL); }
+async function openAdmin(){
+  show("admin");
+  const user = msUser || await getMsUser();
+  const ok = !!(user && user.email === TEACHER_EMAIL);
+  $("btnAdmin").classList.toggle("hidden", !ok);
+  $("btnAdminLogin").classList.toggle("hidden", ok);
+  if(!ok){
+    $("adminMsg").classList.remove("ok");
+    $("adminMsg").textContent = "先生用アカウントでログインしてください。";
+    $("adminSummary").innerHTML = "";
+    $("adminList").classList.add("hidden");
+    $("moveRow").classList.add("hidden");
+    $("btnCsv").classList.add("hidden");
+  }else if(!$("adminMsg").textContent){
+    $("adminMsg").textContent = "";
+  }
+}
+$("btnAdminLogin").addEventListener("click", () => {
+  localStorage.setItem("fc_admin_return", "1");
+  location.href = SB_URL + "/auth/v1/authorize?provider=azure&redirect_to=" +
+    encodeURIComponent(msRedirect());
+});
 async function admin(){
+  if(!isTeacher()) await getMsUser();
+  if(!isTeacher()){
+    $("adminMsg").textContent = "先生用アカウントでログインしてください。";
+    return;
+  }
   adminLabel = $("aGrade").value + "年" + $("aClass").value + "組";
   const msg = $("adminMsg"), box = $("adminList");
   msg.classList.remove("ok");
@@ -782,6 +785,7 @@ async function admin(){
 $("btnAdmin").addEventListener("click", admin);
 $("btnMove").addEventListener("click", async () => {
   const msg = $("adminMsg");
+  if(!isTeacher()){ msg.textContent = "先生用アカウントでログインしてください。"; return; }
   const id = $("mNum").value;
   const label = $("mGrade").value + "年" + $("mClass").value + "組";
   const num = Number($("mNewNum").value);
@@ -866,17 +870,11 @@ async function msResolve(){
     localStorage.setItem("fc_ms_session", JSON.stringify(session));
     history.replaceState(null, "", location.pathname + location.search);
   }
-  let session = null;
-  try{ session = JSON.parse(localStorage.getItem("fc_ms_session") || "null"); }catch(e){}
-  if(!session) return false;
-  try{
-    if(session.expires_at && session.expires_at < Date.now() + 60000)
-      session = await msRefresh(session);
-    const user = await msFetchUser(session.access_token);
-    msUser = {id: user.id, email: user.email || ""};
-  }catch(e){
-    localStorage.removeItem("fc_ms_session");
-    return false;
+  if(!loadSession()) return false;
+  if(!(await getMsUser())) return false;
+  if(localStorage.getItem("fc_admin_return") === "1"){
+    localStorage.removeItem("fc_admin_return");
+    if(isTeacher()){ openAdmin(); return true; }
   }
   let found;
   try{
@@ -909,32 +907,25 @@ $("btnLink").addEventListener("click", async () => {
   msg.textContent = "登録中…";
   try{
     const existing = await findUser(label, num);
-    if(existing){
-      // 既存のPIN登録と紐づける場合はPIN確認
-      if($("lPinField").classList.contains("hidden")){
-        $("lPinField").classList.remove("hidden");
-        msg.textContent = label + " " + num + "番には今までの記録があります。PINを入れて紐づけてください。";
-        return;
-      }
-      const pin = $("lPin").value.trim();
-      const hash = await sha256(label + ":" + num + ":" + pin);
-      if(existing.pin_hash !== hash){ msg.textContent = "PINが違います。"; return; }
-      await sb("flashcard_users?id=eq." + existing.id, {
-        method: "PATCH", body: {auth_user_id: msUser.id, nickname: ($("lNick").value.trim() || existing.nickname || null)},
-        headers: {"Prefer": "return=minimal"}
-      });
+    if(existing && existing.auth_user_id === msUser.id){
       await enterStudy(existing);
-    }else{
-      const placeholder = await sha256("ms:" + msUser.id + ":" + Math.random());
-      const created = await sb("flashcard_users", {
-        method: "POST",
-        body: [{class_label: label, student_number: num, pin_hash: placeholder, auth_user_id: msUser.id, nickname: ($("lNick").value.trim() || null)}],
-        headers: {"Prefer": "return=representation"}
-      });
-      await enterStudy(created[0]);
+      return;
     }
+    if(existing){
+      msg.textContent = label + " " + num + "番はすでに登録されています。番号を確認するか、先生に相談してください。";
+      return;
+    }
+    const placeholder = await sha256("ms:" + msUser.id + ":" + Math.random());
+    const created = await sb("flashcard_users", {
+      method: "POST",
+      body: [{class_label: label, student_number: num, pin_hash: placeholder, auth_user_id: msUser.id, nickname: ($("lNick").value.trim() || null)}],
+      headers: {"Prefer": "return=representation"}
+    });
+    await enterStudy(created[0]);
   }catch(e){
-    msg.textContent = "登録できませんでした（" + e.message + "）。";
+    msg.textContent = e.message === "HTTP 409"
+      ? label + " " + num + "番はすでに登録されています。番号を確認するか、先生に相談してください。"
+      : "登録できませんでした（" + e.message + "）。";
   }
 });
 $("linkCancel").addEventListener("click", () => {
@@ -952,7 +943,7 @@ $("btnNick").addEventListener("click", () => {
 });
 $("btnNickCancel").addEventListener("click", () => $("nickRow").classList.add("hidden"));
 $("btnNickSave").addEventListener("click", async () => {
-  if(!me) return;
+  if(!me || guest) return;
   const nick = $("nickInput").value.trim().slice(0, 12) || null;
   try{
     await sb("flashcard_users?id=eq." + me.id, {
