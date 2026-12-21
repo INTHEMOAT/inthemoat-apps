@@ -157,6 +157,7 @@
   .prompt-ja{font-size:clamp(28px,4.6vw,42px);font-weight:900}
   .letters{font-family:"Baloo 2","Hiragino Maru Gothic ProN",sans-serif;font-size:clamp(36px,6.4vw,60px);font-weight:900;letter-spacing:.13em;margin-top:5px;min-height:1.22em}
   .letters span{display:inline-block}
+  .letters .space{min-width:.45em}
   .letters .ok{color:var(--teal);text-shadow:0 0 16px rgba(45,212,191,.35)}
   .letters .rest{color:#5c6d88}
   .letters .cursor{color:var(--amber);border-bottom:6px solid var(--amber);animation:blink .72s steps(1) infinite}
@@ -185,7 +186,7 @@
   .missed-list{color:var(--muted);font-weight:800;line-height:1.9;margin-top:12px}
   .name-row{margin-top:17px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .name-row input{font-family:inherit;font-weight:800;font-size:17px;padding:13px 16px;border-radius:14px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);text-align:center;min-width:min(320px,88vw)}
-  #hiddenInput{position:absolute;opacity:0;pointer-events:none}
+  #hiddenInput{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;caret-color:transparent;font-size:16px}
   .touch-keyboard{display:none;margin-top:12px;background:rgba(10,17,32,.72);border:1.5px solid var(--border);border-radius:20px;padding:10px;box-shadow:0 14px 34px rgba(0,0,0,.24);touch-action:manipulation;user-select:none;-webkit-user-select:none}
   .touch-keyboard.show{display:block}
   .kb-row{display:flex;gap:6px;justify-content:center;margin-top:6px}
@@ -477,7 +478,9 @@ var keyboardForced=false;
 function isSmallScreen(){return window.matchMedia("(max-width: 600px), (max-width: 900px) and (max-height: 500px) and (pointer: coarse)").matches}
 function isTouchDevice(){return window.matchMedia("(pointer: coarse)").matches||"ontouchstart" in window}
 function useTouchKeyboard(){return keyboardForced||isSmallScreen()}
-function focusGameInput(){if(!useTouchKeyboard())$("hiddenInput").focus()}
+var physicalKeyboard=false;
+function focusGameInput(){if(!useTouchKeyboard()&&!physicalKeyboard)$("hiddenInput").focus()}
+function blurGameInput(){if(document.activeElement===$("hiddenInput"))$("hiddenInput").blur()}
 
 function $(id){return document.getElementById(id)}
 function yen(n){return "¥"+Math.round(n).toLocaleString("ja-JP")}
@@ -628,6 +631,7 @@ function refill(){
     queue.push(makePlate(pickWord(),lastX));
   }
   current=queue[0]||null;
+  skipAutoChars();
   queue.forEach(function(p,i){p.el.classList.toggle("current",i===0)});
   renderPrompt(-1); updateBite();
 }
@@ -636,13 +640,16 @@ function renderPrompt(justIndex){
   $("promptJa").textContent=current.ja+"　"+yen(current.price);
   var en=current.en,html="";
   for(var i=0;i<en.length;i++){
-    var ch=(course().show||i===0)?en[i]:"_";
-    if(i<typed.length)html+='<span class="ok'+(i===justIndex?" just":"")+'">'+en[i]+"</span>";
-    else if(i===typed.length)html+='<span class="cursor">'+ch+"</span>";
-    else html+='<span class="rest">'+ch+"</span>";
+    var isAuto=!/^[a-z]$/.test(en[i]); // スペース・'・- は自動通過（打たなくてよい）
+    var disp=en[i]===" "?"&nbsp;":en[i];
+    var ch=(course().show||i===0||isAuto)?disp:"_";
+    var cls=en[i]===" "?" space":"";
+    if(i<typed.length)html+='<span class="ok'+cls+(i===justIndex?" just":"")+'">'+disp+"</span>";
+    else if(i===typed.length)html+='<span class="cursor'+cls+'">'+ch+"</span>";
+    else html+='<span class="rest'+cls+'">'+ch+"</span>";
   }
   $("letters").innerHTML=html;
-  $("hint").textContent=course().show?"表示のとおりタイプしよう":"最初の1文字だけ表示。思い出してタイプしよう";
+  $("hint").textContent=course().show?"表示のとおりタイプしよう（スペースは自動）":"最初の1文字だけ表示。思い出してタイプしよう";
 }
 function updateBite(){
   if(!current)return;
@@ -789,7 +796,7 @@ function start(){
   if(isSmallScreen())window.scrollTo({top:0,behavior:REDUCED_MOTION?"auto":"smooth"});
   $("result").style.display="none";$("startBtn").textContent="もう一度";
   $("belt").className="belt "+course().beltClass;
-  refill();updateHud();focusGameInput();
+  refill();updateHud();blurGameInput();
   var steps=["3","2","1","スタート！"],i=0;
   function next(){
     if(i<steps.length){
@@ -812,7 +819,7 @@ function start(){
         updateHud();
         if(timeLeft<=0)finish();
       },100);
-      focusGameInput();
+      blurGameInput();
     }
   }
   next();
@@ -857,13 +864,19 @@ function finish(){
 }
 
 // ---- 入力（物理キーボード／画面キーボード共通）----
+// スペース・'・- は表示するが打たなくてよい（自動で通過）。判定は英字のみ。
+function skipAutoChars(){
+  if(!current)return;
+  while(typed.length<current.en.length&&!/^[a-z]$/.test(current.en[typed.length]))typed+=current.en[typed.length];
+}
 function handleCharacter(ch,keyEl){
   if(!playing||paused||!current)return;
   ch=String(ch).toLowerCase();
-  if(!/^[a-z' -]$/.test(ch))return;
+  if(!/^[a-z]$/.test(ch))return; // スペース等のキーはミスにしない
+  skipAutoChars();
   totalKeys++;
   if(ch===current.en[typed.length]){
-    typed+=ch;correctKeys++;streakKeys++;soundKey();sparkAtCurrent();
+    typed+=ch;skipAutoChars();correctKeys++;streakKeys++;soundKey();sparkAtCurrent();
     if(keyEl){keyEl.classList.add("correct");setTimeout(function(){keyEl.classList.remove("correct")},180)}
     if(streakKeys>=METER_MAX){
       streakKeys=0;timeLeft+=3;soundTimeUp();
@@ -917,7 +930,7 @@ function resumeGame(){
   paused=false;lastTs=0;
   document.body.classList.remove("paused");$("pauseMenu").classList.remove("show");
   $("pauseBtn").textContent="一時停止";$("gameStatus").textContent="プレイ中（Escで一時停止）";
-  tone(784,.12,"triangle",.35,0);focusGameInput();
+  tone(784,.12,"triangle",.35,0);blurGameInput();
   raf=requestAnimationFrame(loop);
 }
 function stopGame(){
@@ -1037,15 +1050,19 @@ resolveMsLogin();
 
 loadRanking();resetHudForCourse();
 $("startBtn").addEventListener("click",function(){this.blur();start()});
-// 物理キーボード: IME変換・予測変換に邪魔されないよう、変換中イベントは無視し、
-// プレイ中は物理キー位置（e.code）から文字を取る（日本語入力モードでも打てる）。
-var composing=false;
-$("hiddenInput").addEventListener("compositionstart",function(){composing=true});
-$("hiddenInput").addEventListener("compositionend",function(){composing=false;this.value=""});
-$("hiddenInput").addEventListener("input",function(){this.value=""});
+// 物理キーボード: プレイ中は入力欄にフォーカスさせずIMEを起動させない。
+// 万一フォーカスされていても、変換中かどうかに関わらず物理キー位置（e.code）で拾い、
+// 入力欄を外して予測変換を止める（日本語入力モードのままでも打てる）。
+$("hiddenInput").addEventListener("compositionend",function(){this.value=""});
+$("hiddenInput").addEventListener("input",function(){
+  // タッチ入力（OSキーボード）用: 入った英字をそのまま判定に流す
+  var v=this.value;this.value="";
+  for(var i=0;i<v.length;i++)handleCharacter(v[i],null);
+});
 document.addEventListener("keydown",function(e){
   var tag=(document.activeElement&&document.activeElement.tagName)||"";
-  if(playing&&e.key==="Escape"&&tag!=="INPUT"){
+  var inHiddenInput=tag==="INPUT"&&document.activeElement.id==="hiddenInput";
+  if(playing&&e.key==="Escape"&&(tag!=="INPUT"||inHiddenInput)){
     e.preventDefault();paused?resumeGame():pauseGame();return;
   }
   if(paused)return;
@@ -1053,17 +1070,22 @@ document.addEventListener("keydown",function(e){
     e.preventDefault();start();return;
   }
   if(!playing||!current)return;
-  if(tag==="INPUT"&&document.activeElement.id!=="hiddenInput")return;
-  if(e.isComposing||composing||e.keyCode===229){ e.preventDefault(); return; }
+  if(tag==="INPUT"&&!inHiddenInput)return;
+  if(tag==="SELECT")return;
+  if(e.key==="Enter"){e.preventDefault();return}
   var ch=null;
   if(/^Key[A-Z]$/.test(e.code)) ch=e.code.slice(3).toLowerCase();
   else if(e.code==="Quote") ch="'";
   else if(e.code==="Minus") ch="-";
   else if(e.code==="Space") ch=" ";
-  else if(e.key&&e.key.length===1) ch=e.key;
-  if(!ch)return;
-  e.preventDefault();
-  handleCharacter(ch,null);
+  if(ch!==null){
+    physicalKeyboard=true;blurGameInput();
+    e.preventDefault();
+    handleCharacter(ch,null);
+    return;
+  }
+  // e.codeが取れない環境（OSキーボード等）はinputイベント側で処理する
+  if(!inHiddenInput&&e.key&&e.key.length===1){e.preventDefault();handleCharacter(e.key,null)}
 });
 $("beltWrap").addEventListener("click",focusGameInput);
 $("answerBox").addEventListener("click",focusGameInput);
