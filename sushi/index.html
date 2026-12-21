@@ -385,12 +385,13 @@
     <div style="font-weight:900;font-size:22px">ランキング TOP10</div>
     <div id="rankingList" class="missed-list">読み込み中…</div>
   </div>
-  <input id="hiddenInput" autocomplete="off" autocapitalize="none" aria-hidden="true">
+  <input id="hiddenInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-hidden="true" tabindex="-1">
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="../assets/word-sets.js"></script>
 <script>
 var WORDS = [
 ["りんご","apple"],["本","book"],["猫","cat"],["犬","dog"],["学校","school"],["先生","teacher"],["友達","friend"],["水","water"],["音楽","music"],["映画","movie"],
@@ -407,34 +408,55 @@ var WORDS = [
 ["経験","experience"],["知識","knowledge"],["練習","practice"],["挑戦","challenge"],["成功","success"],["失敗","failure"],["努力","effort"],["勇気","courage"],["自由","freedom"],["平和","peace"]
 ];
 
-// words.xlsx: シート1枚 = 単語セット1つ（シート名がセット名、A列=日本語, B列=英単語）
-var SETS = {"基本セット": null};
+// 単語セットは単語カードと共有（assets/word-sets.js が単一のデータ源）。
+// 基本セット（内蔵120語）も残す。words.xlsx に同名でないシートがあれば追加セットとして読み込む。
+function sushiNormEn(word){
+  return String(word).toLowerCase().replace(/[＊～…]/g,"").replace(/[^a-z' -]/g,"")
+    .replace(/\s+/g," ").replace(/^[-' ]+|[-' ]+$/g,"").trim();
+}
+var SETS = {};
+(window.WORD_SETS||[]).forEach(function(s){
+  var seen={}, list=[];
+  s.words.forEach(function(c){
+    var en=sushiNormEn(c.word), ja=String(c.meaning||"").trim();
+    if(!ja||!en||seen[en]) return;
+    seen[en]=1; list.push([ja,en]);
+  });
+  if(list.length>=3) SETS[s.name]=list;
+});
+SETS["基本セット"]=WORDS;
 (function(){
+  var sel=document.getElementById("setSelect");
+  function rebuildOptions(){
+    var cur=sel.value;
+    sel.innerHTML="";
+    Object.keys(SETS).forEach(function(name){
+      var opt=document.createElement("option"); opt.value=name;
+      opt.textContent=name+"（"+SETS[name].length+"語）"; sel.appendChild(opt);
+    });
+    sel.value = SETS[cur] ? cur : (SETS["3年 PROGRAM 7"] ? "3年 PROGRAM 7" : Object.keys(SETS)[0]);
+    if(!playing&&!starting) WORDS=SETS[sel.value];
+  }
+  rebuildOptions();
+  sel.addEventListener("change",function(){ if(playing||starting){ return; } if(SETS[sel.value]) WORDS=SETS[sel.value]; });
   if(typeof XLSX==="undefined") return;
   fetch("words.xlsx").then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
   .then(function(buf){
     var wb=XLSX.read(buf,{type:"array"});
-    var sel=document.getElementById("setSelect");
-    var first=true;
+    var added=false;
     wb.SheetNames.forEach(function(name){
+      if(SETS[name]) return; // 共有セットと同名のシートは使わない（同期を優先）
       var rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1});
-      var list=[];
+      var list=[], seen={};
       rows.forEach(function(row){
         if(!row||row.length<2) return;
-        var ja=String(row[0]).trim(), en=String(row[1]).trim().toLowerCase();
-        if(!ja||!/^[a-z][a-z' -]*$/.test(en)) return;
-        if(en==="english"||ja==="日本語") return;
-        list.push([ja,en]);
+        var ja=String(row[0]).trim(), en=sushiNormEn(row[1]);
+        if(!ja||!en||seen[en]||en==="english"||ja==="日本語") return;
+        seen[en]=1; list.push([ja,en]);
       });
-      if(list.length>=3){
-        SETS[name]=list;
-        if(first){ sel.innerHTML=""; first=false; }
-        var opt=document.createElement("option"); opt.value=name; opt.textContent=name+"（"+list.length+"語）";
-        sel.appendChild(opt);
-      }
+      if(list.length>=3){ SETS[name]=list; added=true; }
     });
-    if(!first&&!playing&&!starting){ WORDS=SETS[sel.value]; }
-    sel.addEventListener("change",function(){ if(playing||starting){ return; } if(SETS[sel.value]) WORDS=SETS[sel.value]; });
+    if(added) rebuildOptions();
   }).catch(function(){});
 })();
 
@@ -1015,6 +1037,12 @@ resolveMsLogin();
 
 loadRanking();resetHudForCourse();
 $("startBtn").addEventListener("click",function(){this.blur();start()});
+// 物理キーボード: IME変換・予測変換に邪魔されないよう、変換中イベントは無視し、
+// プレイ中は物理キー位置（e.code）から文字を取る（日本語入力モードでも打てる）。
+var composing=false;
+$("hiddenInput").addEventListener("compositionstart",function(){composing=true});
+$("hiddenInput").addEventListener("compositionend",function(){composing=false;this.value=""});
+$("hiddenInput").addEventListener("input",function(){this.value=""});
 document.addEventListener("keydown",function(e){
   var tag=(document.activeElement&&document.activeElement.tagName)||"";
   if(playing&&e.key==="Escape"&&tag!=="INPUT"){
@@ -1025,9 +1053,17 @@ document.addEventListener("keydown",function(e){
     e.preventDefault();start();return;
   }
   if(!playing||!current)return;
-  if(e.key===" ")e.preventDefault();
-  if(e.key.length!==1)return;
-  handleCharacter(e.key,null);
+  if(tag==="INPUT"&&document.activeElement.id!=="hiddenInput")return;
+  if(e.isComposing||composing||e.keyCode===229){ e.preventDefault(); return; }
+  var ch=null;
+  if(/^Key[A-Z]$/.test(e.code)) ch=e.code.slice(3).toLowerCase();
+  else if(e.code==="Quote") ch="'";
+  else if(e.code==="Minus") ch="-";
+  else if(e.code==="Space") ch=" ";
+  else if(e.key&&e.key.length===1) ch=e.key;
+  if(!ch)return;
+  e.preventDefault();
+  handleCharacter(ch,null);
 });
 $("beltWrap").addEventListener("click",focusGameInput);
 $("answerBox").addEventListener("click",focusGameInput);
