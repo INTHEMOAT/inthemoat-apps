@@ -626,6 +626,17 @@ $("btnSpeak").addEventListener("click", () => { if(queue[0]) speak(queue[0].card
 $("btnExample").addEventListener("click", () => { if(queue[0]) speak(queue[0].card.example); });
 
 /* ===== ログイン・登録 ===== */
+async function syncMsEmail(user){
+  if(!msUser || !msUser.email || !user || !user.id) return;
+  if(user.ms_email === msUser.email) return;
+  try{
+    await sb("flashcard_users?id=eq." + user.id, {
+      method: "PATCH", body: {ms_email: msUser.email},
+      headers: {"Prefer": "return=minimal"}
+    });
+    user.ms_email = msUser.email;
+  }catch(e){ /* 管理画面表示用なので失敗しても学習は止めない */ }
+}
 async function enterStudy(user){
   guest = false;
   me = user;
@@ -646,7 +657,7 @@ async function enterStudy(user){
 }
 async function findUser(label, num){
   const found = await sb("flashcard_users?class_label=eq." + encodeURIComponent(label) +
-    "&student_number=eq." + num + "&select=id,class_label,student_number,nickname,auth_user_id");
+    "&student_number=eq." + num + "&select=id,class_label,student_number,nickname,auth_user_id,ms_email");
   return found.length ? found[0] : null;
 }
 function enterGuest(){
@@ -721,7 +732,7 @@ async function admin(){
   $("adminSummary").innerHTML = "";
   try{
     const users = await sb("flashcard_users?class_label=eq." + encodeURIComponent(adminLabel) +
-      "&select=id,student_number,created_at,nickname&order=student_number");
+      "&select=id,student_number,created_at,nickname,ms_email&order=student_number");
     if(!users.length){
       msg.textContent = adminLabel + " の登録はまだありません。";
       box.classList.add("hidden"); $("btnCsv").classList.add("hidden");
@@ -732,7 +743,7 @@ async function admin(){
       "&select=user_id,word,interval_days,due_date,lapses,last_reviewed_at&order=id");
     const today = todayStr();
     const agg = {};
-    users.forEach(u => agg[u.id] = {num: u.student_number, nickname: u.nickname || "", created: localDateStr(u.created_at),
+    users.forEach(u => agg[u.id] = {num: u.student_number, nickname: u.nickname || "", email: u.ms_email || "", created: localDateStr(u.created_at),
       mastered: 0, learning: 0, overdue: 0, last: ""});
     const wordAgg = {};
     rows.forEach(r => {
@@ -758,9 +769,9 @@ async function admin(){
       (todayList.length ? todayList.map(nameOf).join("、") : "まだいません") + "</p>" +
       "<h3>3日以上開いていない人（" + staleList.length + "人）</h3><p>" +
       (staleList.length ? staleList.map(a => nameOf(a) + (a.last ? "［最終 " + a.last.slice(5).replace("-","/") + "］" : "［未学習］")).join("、") : "いません") + "</p>";
-    html += "<table><tr><th>番号</th><th>ニックネーム</th><th>覚えた<br>(21日以上)</th><th>学習中</th><th>今日の<br>期限到来</th><th>最終学習日</th><th>登録日</th></tr>";
+    html += "<table><tr><th>番号</th><th>ニックネーム</th><th>MSアカウント</th><th>覚えた<br>(21日以上)</th><th>学習中</th><th>今日の<br>期限到来</th><th>最終学習日</th><th>登録日</th></tr>";
     adminRows.forEach(a => {
-      html += "<tr><td>" + a.num + "</td><td>" + escapeHtml(a.nickname || "") + "</td><td>" + a.mastered + "</td><td>" + a.learning +
+      html += "<tr><td>" + a.num + "</td><td>" + escapeHtml(a.nickname || "") + "</td><td>" + escapeHtml(a.email || "—") + "</td><td>" + a.mastered + "</td><td>" + a.learning +
         "</td><td>" + a.overdue + "</td><td>" + (a.last || "—") + "</td><td>" + a.created + "</td></tr>";
     });
     html += "</table>";
@@ -812,10 +823,10 @@ $("btnMove").addEventListener("click", async () => {
 });
 
 $("btnCsv").addEventListener("click", () => {
-  const head = "クラス,番号,ニックネーム,覚えた,学習中,今日の期限到来,最終学習日,登録日\n";
+  const head = "クラス,番号,ニックネーム,MSアカウント,覚えた,学習中,今日の期限到来,最終学習日,登録日\n";
   const csvCell = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
   const body = adminRows.map(a =>
-    [adminLabel, a.num, a.nickname || "", a.mastered, a.learning, a.overdue, a.last, a.created]
+    [adminLabel, a.num, a.nickname || "", a.email || "", a.mastered, a.learning, a.overdue, a.last, a.created]
       .map(csvCell).join(",")).join("\n");
   const blob = new Blob(["\ufeff" + head + body], {type: "text/csv"});
   const a = document.createElement("a");
@@ -880,12 +891,13 @@ async function msResolve(){
   let found;
   try{
     found = await sb("flashcard_users?auth_user_id=eq." + msUser.id +
-      "&select=id,class_label,student_number,nickname");
+      "&select=id,class_label,student_number,nickname,ms_email");
   }catch(e){
     $("loginMsg").textContent = "ログイン情報を確認できませんでした（" + e.message + "）。もう一度お試しください。";
     return false;
   }
   if(found.length){
+    await syncMsEmail(found[0]);
     try{ await enterStudy(found[0]); }
     catch(e){
       $("loginMsg").textContent = "学習記録を読み込めませんでした（" + e.message + "）。";
@@ -909,6 +921,7 @@ $("btnLink").addEventListener("click", async () => {
   try{
     const existing = await findUser(label, num);
     if(existing && existing.auth_user_id === msUser.id){
+      await syncMsEmail(existing);
       await enterStudy(existing);
       return;
     }
@@ -919,7 +932,7 @@ $("btnLink").addEventListener("click", async () => {
     const placeholder = await sha256("ms:" + msUser.id + ":" + Math.random());
     const created = await sb("flashcard_users", {
       method: "POST",
-      body: [{class_label: label, student_number: num, pin_hash: placeholder, auth_user_id: msUser.id, nickname: ($("lNick").value.trim() || null)}],
+      body: [{class_label: label, student_number: num, pin_hash: placeholder, auth_user_id: msUser.id, ms_email: msUser.email || null, nickname: ($("lNick").value.trim() || null)}],
       headers: {"Prefer": "return=representation"}
     });
     await enterStudy(created[0]);
